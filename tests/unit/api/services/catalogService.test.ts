@@ -84,6 +84,7 @@ describe('CatalogService', () => {
         card_id: 'special-1',
         id: 'errata-12',
         source_section: 12,
+        source_published_on: '2026-09-01',
         entry_title: 'I am Immortal',
         entry_text: 'Second ruling.',
         source_url: 'https://overpowercardgame.com/errata/#s12'
@@ -93,15 +94,27 @@ describe('CatalogService', () => {
         card_id: 'special-1',
         id: 'errata-1',
         source_section: 1,
+        source_published_on: '2026-09-01',
         entry_title: 'Absolute KO',
         entry_text: 'First ruling.',
         source_url: 'https://overpowercardgame.com/errata/#s1'
+      },
+      {
+        card_type: 'special',
+        card_id: 'special-1',
+        id: 'december-4',
+        source_section: 4,
+        source_published_on: '2026-12-02',
+        entry_title: 'Newer ruling',
+        entry_text: 'Takes precedence.',
+        source_url: 'https://overpower.game/resources/errata/#rc4'
       },
       {
         card_type: 'character',
         card_id: 'special-1',
         id: 'wrong-type',
         source_section: 18,
+        source_published_on: '2026-09-01',
         entry_title: 'Wrong type',
         entry_text: 'Must not appear.',
         source_url: 'https://overpowercardgame.com/errata/#s18'
@@ -116,6 +129,7 @@ describe('CatalogService', () => {
         id: 'special-1',
         name: 'I am Immortal',
         errata: [
+          expect.objectContaining({ id: 'december-4', source_published_on: '2026-12-02' }),
           expect.objectContaining({ id: 'errata-1', source_section: 1 }),
           expect.objectContaining({ id: 'errata-12', source_section: 12 })
         ]
@@ -161,7 +175,7 @@ describe('CatalogService presentation cache', () => {
       foil.getFoilCardMap.mockResolvedValue([{ baseCardId: special.id, foilCardId: 'foil-1', cardType: 'special' }]);
     } else if (input === 'errata') {
       errata.getAllCardErrata.mockResolvedValue([{
-        card_type: 'special', card_id: special.id, id: 'errata-1', source_section: 1,
+        card_type: 'special', card_id: special.id, id: 'errata-1', source_section: 1, source_published_on: '2026-09-01',
         entry_title: 'Ruling', entry_text: 'Updated ruling.', source_url: 'https://example.test/errata',
       }]);
     } else {

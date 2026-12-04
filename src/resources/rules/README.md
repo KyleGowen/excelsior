@@ -1,5 +1,9 @@
 # OverPower rulebook assets
 
+Current card rulings are maintained from the [official errata page](https://overpower.game/resources/errata/).
+See [card errata maintenance](../../../docs/current/CARD_ERRATA.md) for dated releases,
+card-printing coverage, precedence, and the December 2, 2026 update.
+
 Place **official March 2025 PDFs** here so docs and agents can cite stable paths:
 
 | File | Description |

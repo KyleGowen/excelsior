@@ -1,0 +1,23 @@
+-- MANUAL inverse, deliberately not a .sql file so Flyway will not discover it.
+-- Use only while rehearsing V387 in a disposable DB, before later errata releases.
+-- For a shared/deployed DB, issue a new forward compensation migration instead;
+-- never delete/edit Flyway history. V388 transcription repairs are independent.
+BEGIN;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM errata WHERE source_published_on NOT IN (DATE '2026-09-01', DATE '2026-12-02'))
+       OR (SELECT COUNT(*) FROM errata WHERE source_published_on = DATE '2026-09-01') <> 23
+       OR (SELECT COUNT(*) FROM errata WHERE source_published_on = DATE '2026-12-02') <> 4 THEN
+        RAISE EXCEPTION 'Cannot restore single-release constraints after errata releases have changed';
+    END IF;
+END $$;
+DELETE FROM errata WHERE source_published_on = DATE '2026-12-02'; -- card links cascade
+UPDATE special_cards
+SET card_effect = REPLACE(card_effect, 'The first time Allen is KO''d,', 'When Allen is KO''d,'), updated_at = NOW()
+WHERE set = 'SKY' AND character_name = 'Allen The Alien' AND name = 'Near Death Experience';
+ALTER TABLE errata DROP CONSTRAINT errata_release_section_unique;
+ALTER TABLE errata DROP CONSTRAINT errata_source_section_chk;
+ALTER TABLE errata ADD CONSTRAINT errata_source_section_chk CHECK (source_section BETWEEN 1 AND 23);
+ALTER TABLE errata ADD CONSTRAINT errata_source_section_key UNIQUE (source_section);
+ALTER TABLE errata DROP COLUMN source_published_on;
+COMMIT;

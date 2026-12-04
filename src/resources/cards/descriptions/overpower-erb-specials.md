@@ -79,7 +79,7 @@
 |--------------------|-------------|--------------------|-------------|-------------|------------|---------|---------|
 | Friend to Foe | Special Card | Count of Monte Cristo | Count of Monte Cristo steals 1 placed Power card from target character. Count of Monte Cristo must immediately attack with the stolen card against a different Front Line character. **One Per Deck** | true | false | false | false |
 | Jacopo | Special Card | Count of Monte Cristo | Acts as a level 4 Brute Force attack. Count of Monte Cristo may make 1 additional numerical attack face down. Opponent must guess defense.  | false | false | false | false |
-| Network of Thieves | Special Card | Count of Monte Cristo | Acts as a level 6 Influence attack. If successful, target character must discard 2 cards of Opponent's choice. Cards must be placed, exposed to target, or in hand. | false | false | false | false |
+| Network of Thieves | Special Card | Count of Monte Cristo | Acts as a level 6 Intelligence attack. If successful, target character must discard 2 cards of Opponent's choice. Cards must be placed to target or in hand. | false | false | false | false |
 | Surprise Swordsman | Special Card | Count of Monte Cristo | Avoid 1 attack with a Combat or Brute Force Icon. Opponent must discard 1 card of their choice from hand. | false | false | false | false |
 | Unlimited Resources | Special Card | Count of Monte Cristo | Draw 3 cards. Discard duplicates. **One Per Deck** | true | false | false | false |
 
@@ -104,7 +104,7 @@
 |-----------|-----------|-----------|--------------|-------------|------------|---------|---------|
 | Ancient One | Special Card | Cthulhu | Avoid 1 attack.  | false | false | false | false |
 | Devoted Follower | Special Card | Cthulhu | KO any 1 of Cthulhu's teammates. All of teammate's hits from current battle are discarded and are not added to Venture Total for this battle.  | false | false | false | false |
-| Distracting Intervention | Special Card | Cthulhu | Play this card in front of Cthulhu or teammate. For remainder of game, target character may not be attacked until Cthulhu is attacked. This card may not be defended and is KO'd after 1 hit. May be played from Reserve.  | false | false | false | false |
+| Distracting Intervention | Special Card | Cthulhu | Play this card in front of Cthulhu or teammate. For remainder of game, target character may not be attacked until this card is attacked. This card may not be defended and is KO'd after 1 hit. May be played from Reserve. | false | false | false | false |
 | Network of Fanatics | Special Card | Cthulhu | Acts as a level 3 Energy attack. Up to 2 Front Line teammates may make an additional attack. May be played from Reserve if a Front Line teammate discards 1 card, placed or in hand.  | false | false | false | false |
 | The Call of Cthulhu | Special Card | Cthulhu | Opponent's character's hits to KO are -5 for remainder of game. May be played from Reserve. **One Per Deck** | true | false | false | false |
 | The Sleeper Awakens | Special Card | Cthulhu | Acts as a level 11 Any-Power attack. **One Per Deck** | true | false | false | false |

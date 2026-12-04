@@ -3,6 +3,7 @@ import type { Pool } from 'pg';
 export interface CatalogErrataEntry {
   id: string;
   source_section: number;
+  source_published_on: string;
   entry_title: string;
   entry_text: string;
   source_url: string;
@@ -40,12 +41,13 @@ export class CardErrataRepository {
         ce.card_id::text AS card_id,
         e.id::text AS id,
         e.source_section,
+        e.source_published_on::text AS source_published_on,
         e.entry_title,
         COALESCE(ce.display_text, e.entry_text) AS entry_text,
         e.source_url
       FROM card_errata ce
       JOIN errata e ON e.id = ce.errata_id
-      ORDER BY ce.card_type, ce.card_id, e.source_section, e.id
+      ORDER BY ce.card_type, ce.card_id, e.source_published_on DESC, e.source_section, e.id
     `);
 
     return result.rows;

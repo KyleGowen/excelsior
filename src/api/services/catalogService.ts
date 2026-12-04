@@ -74,7 +74,8 @@ export class CatalogService {
       errataByCardId.set(cardId, linkedEntries);
     }
     for (const linkedEntries of errataByCardId.values()) {
-      linkedEntries.sort((a, b) => a.source_section - b.source_section || a.id.localeCompare(b.id));
+      linkedEntries.sort((a, b) => b.source_published_on.localeCompare(a.source_published_on)
+        || a.source_section - b.source_section || a.id.localeCompare(b.id));
     }
 
     return cards.map((card) => {

@@ -10,6 +10,8 @@
 export interface CatalogErrataItem {
   id: string;
   source_section: number;
+  /** ISO publication date; newer releases take precedence. */
+  source_published_on: string;
   entry_title: string;
   entry_text: string;
   source_url: string;

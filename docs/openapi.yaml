@@ -404,10 +404,11 @@ components:
         presentation: { $ref: '#/components/schemas/CatalogPresentation' }
     CatalogErrataItem:
       type: object
-      required: [id, source_section, entry_title, entry_text, source_url]
+      required: [id, source_section, source_published_on, entry_title, entry_text, source_url]
       properties:
         id: { type: string, format: uuid }
         source_section: { type: integer, minimum: 1 }
+        source_published_on: { type: string, format: date, description: Publication date of the ruling release. Newer releases take precedence. }
         entry_title: { type: string }
         entry_text: { type: string, description: Card-scoped plain text with shared guidance and paragraph breaks preserved. }
         source_url: { type: string, format: uri }
