@@ -82,13 +82,12 @@ For each exact weekly candidate not already recorded, oldest first:
 1. Build all candidate append documents before changing the real ledger. Apply them first to a private copy of the ledger and run `verify`; only then apply the same documents to the real ledger and verify again.
 2. If no source adds rows, make no Git commit. A cleanup-only action is allowed only when the corresponding source is already verified on `origin/main`.
 3. Stage only `business-operations/metrics/aws-costs.csv`, commit it as `Record AWS cost reconciliation YYYY-MM-DD`, and push `main`. Confirm the pushed commit is on `origin/main` and contains every new source ID.
-4. Wait for terminal exact-SHA CI, then verify cache-bypassed production `/health` reports that SHA and a healthy database. Verify `/api/v1/admin/biz-ops-dashboard` reflects the new finalized month and latest Cost Explorer through-date; a push alone is not completion.
-5. Only after origin and production verification, add the Gmail label `Excelsior` and remove `UNREAD` from:
-   - each weekly message whose Gmail source ID is present in the deployed ledger; and
-   - each invoice notice whose month and matching AWS invoice source are present in the deployed ledger.
-6. Re-run both sender-only searches and metadata validation. Success requires no exact-match, unhandled message and no unresolved ledger coverage gap. If any source is blocked, report the source, missing period, and safe next action without describing the whole run as current.
+4. Wait for terminal exact-SHA main CI and deployment, then verify cache-bypassed production `/health` reports that SHA and a healthy database.
+5. **Mark each successfully processed weekly report as read.** Once its validated source is verified in the deployed ledger and the release checks pass, remove `UNREAD` from the exact message ID with Gmail `batch_modify_email`. Verify that `UNREAD` is absent through message metadata. Do this even when authenticated dashboard verification is blocked or fails. Skip the write for an already-read message. If removal fails, keep labeling pending so the report remains discoverable for retry.
+6. Verify `/api/v1/admin/biz-ops-dashboard` reflects the new finalized month and latest Cost Explorer through-date. Add `Excelsior` to verified read weekly messages after the dashboard check passes. For authorized invoice notices, keep both adding `Excelsior` and removing `UNREAD` behind the dashboard check and the invoice matching requirement. Report any dashboard or labeling blocker separately from successful weekly ingestion and read-state verification.
+7. Re-run the authorized sender-only searches and metadata validation after Gmail changes. For cleanup-only recovery, confirm the source is in the healthy deployed revision and apply the same gates without reopening a verified weekly message body. Ledgered reports pending only labeling are already processed. Report each unprocessed source, missing period, or pending label with its remaining step.
 
-If download, decryption, extraction, AWS verification, ledger validation, Git synchronization, CI, or production verification fails, do not change Gmail state for the affected source. Never send, forward, delete, or trash billing email.
+If download, decryption, extraction, required AWS verification, ledger validation, Git synchronization, CI, deployment, or production health fails, leave Gmail unchanged for the affected source. Never send, forward, delete, or trash billing email.
 
 ## Append JSON shape
 

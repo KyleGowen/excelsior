@@ -22,7 +22,7 @@ function ledgerRow(overrides: Partial<AwsCostLedgerRow> = {}): AwsCostLedgerRow 
 }
 
 describe('AdminBizOpsDashboardService', () => {
-  it('aggregates finalized invoices, the current estimate, monthly service-row trends, and the latest weekly digest', async () => {
+  it('aggregates finalized invoices, mixed daily Cost Explorer rows, monthly service trends, and the latest weekly digest', async () => {
     const rows: AwsCostLedgerRow[] = [
       ledgerRow({ billingMonth: '2025-08', amount: 0.01 }),
       ledgerRow({ billingMonth: '2025-09', amount: 9.71 }),
@@ -36,8 +36,8 @@ describe('AdminBizOpsDashboardService', () => {
         amount: 3, estimated: true, columnLabel: 'UnblendedCost'
       }),
       ledgerRow({
-        sourceType: 'aws_cost_explorer', sourceId: 'ce', reportName: 'Cost Explorer',
-        granularity: 'daily', billingMonth: '2026-08', periodStart: '2026-08-02', periodEnd: '2026-08-03',
+        sourceType: 'aws_cost_explorer', sourceId: 'ce-incremental', reportName: 'Cost Explorer',
+        granularity: 'daily_service_cost', billingMonth: '2026-08', periodStart: '2026-08-02', periodEnd: '2026-08-03',
         amount: 4, estimated: true, columnLabel: 'UnblendedCost'
       }),
       ledgerRow({
@@ -47,8 +47,8 @@ describe('AdminBizOpsDashboardService', () => {
         columnLabel: 'UnblendedCost'
       }),
       ledgerRow({
-        sourceType: 'aws_cost_explorer', sourceId: 'ce', reportName: 'Cost Explorer',
-        granularity: 'daily', billingMonth: '2026-08', periodStart: '2026-08-02', periodEnd: '2026-08-03',
+        sourceType: 'aws_cost_explorer', sourceId: 'ce-incremental', reportName: 'Cost Explorer',
+        granularity: 'daily_service_cost', billingMonth: '2026-08', periodStart: '2026-08-02', periodEnd: '2026-08-03',
         normalizedRowLabel: 'Amazon EC2 Container Registry (ECR)', amount: 1, estimated: true,
         columnLabel: 'UnblendedCost'
       }),

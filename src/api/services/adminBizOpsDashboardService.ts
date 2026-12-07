@@ -37,7 +37,10 @@ export class AdminBizOpsDashboardService {
       .sort((left, right) => left.billingMonth.localeCompare(right.billingMonth));
     if (finalizedTotals.length === 0) throw new Error('AWS cost ledger has no finalized invoice totals');
 
-    const costExplorerRows = rows.filter((row) => row.sourceType === 'aws_cost_explorer' && row.granularity === 'daily');
+    const costExplorerRows = rows.filter((row) =>
+      row.sourceType === 'aws_cost_explorer'
+      && (row.granularity === 'daily' || row.granularity === 'daily_service_cost')
+    );
     const currentMonth = costExplorerRows
       .map((row) => row.billingMonth)
       .filter(Boolean)
