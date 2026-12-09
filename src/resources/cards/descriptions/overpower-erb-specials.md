@@ -55,7 +55,7 @@
 
 | Card Name | Card Type | Character | Card Effect | One Per Deck | Cataclysm! | Ambush! | Assist! |
 |-----------|-----------|-----------|--------------|-------------|------------|---------|---------|
-| Never Set Foot on Dry Land | Special Card | Captain Nemo | Avoid 1 attack and move Captain Nemo into Reserve for remainder of battle. Captain Nemo may attack with Specials and Forces from Reserve. If Opponent cannot target any Front Line character, immediately return Captain Nemo to the Front Line. **One Per Deck** | true | false | false | false |
+| Never Set Foot on Dry Land | Special Card | Captain Nemo | Avoid 1 attack and move Captain Nemo into Reserve for remainder of battle. Captain Nemo may attack with Special cards from Reserve. If Opponent cannot target any Front Line character, immediately return Captain Nemo to the Front Line. **One Per Deck** | true | false | false | false |
 | Ethnologist | Special Card | Captain Nemo | Target character may not play Special cards for remainder of battle.  | false | false | false | false |
 | Silent Running | Special Card | Captain Nemo | Acts as a level 6 Intelligence attack. May not be defended by a placed card. **One Per Deck** | true | false | false | false |
 | Ruthless Plunderer | Special Card | Captain Nemo | Captain Nemo's Energy and Brute Force Power Grids are raised to 7 for remainder of battle.  | false | false | false | false |
