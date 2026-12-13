@@ -9,16 +9,19 @@
 }
 
 .stat-icon-badge--sm {
+  --stat-icon-value-size: 8px;
   width: 18px;
   height: 18px;
 }
 
 .stat-icon-badge--md {
+  --stat-icon-value-size: 13px;
   width: 32px;
   height: 32px;
 }
 
 .stat-icon-badge--lg {
+  --stat-icon-value-size: 16px;
   width: 40px;
   height: 40px;
 }
@@ -32,54 +35,33 @@
   display: block;
 }
 
+/* The number sits in the hub, shield, stone face, book cover, or gear. */
+.stat-icon-badge[data-stat-type='energy'] {
+  --stat-icon-value-y: 54%;
+}
+
+.stat-icon-badge[data-stat-type='combat'] {
+  --stat-icon-value-y: 56%;
+}
+
+.stat-icon-badge[data-stat-type='brute_force'] {
+  --stat-icon-value-x: 52%;
+  --stat-icon-value-y: 49%;
+}
+
+.stat-icon-badge[data-stat-type='intelligence'] {
+  --stat-icon-value-x: 46%;
+  --stat-icon-value-y: 49%;
+}
+
 .stat-icon-badge__value {
   position: absolute;
-  inset: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  left: var(--stat-icon-value-x, 50%);
+  top: var(--stat-icon-value-y, 50%);
+  width: var(--stat-icon-value-size);
+  height: var(--stat-icon-value-size);
+  transform: translate(-50%, -50%);
   font-family: var(--font-stat-value);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  font-synthesis: none;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: #000;
   pointer-events: none;
-}
-
-/*
- * Single digits are sized to fill the icon disc like the baked card art,
- * with a slight vertical squash (scaleY 0.9, width unchanged) so the
- * numerals are not a touch taller than the card version.
- * Double+ digits keep the same height and are also compressed horizontally
- * (scaleX) so they stay tall and fit the round disc, matching how the
- * cards render values such as 10 / 13 / 79.
- */
-.stat-icon-badge--sm .stat-icon-badge__value {
-  font-size: 8px;
-  transform: translateY(1px) scaleY(0.9);
-}
-
-.stat-icon-badge--sm .stat-icon-badge__value--wide {
-  transform: translateY(1px) scaleX(0.7) scaleY(0.9);
-}
-
-.stat-icon-badge--md .stat-icon-badge__value {
-  font-size: 13px;
-  transform: translateY(2px) scaleY(0.9);
-}
-
-.stat-icon-badge--md .stat-icon-badge__value--wide {
-  transform: translateY(2px) scaleX(0.7) scaleY(0.9);
-}
-
-.stat-icon-badge--lg .stat-icon-badge__value {
-  font-size: 16px;
-  transform: translateY(2px) scaleY(0.9);
-}
-
-.stat-icon-badge--lg .stat-icon-badge__value--wide {
-  transform: translateY(2px) scaleX(0.7) scaleY(0.9);
 }

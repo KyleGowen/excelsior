@@ -404,7 +404,7 @@ DTV topbar (`.deck-editor__topbar`) uses a 3-column grid on wide viewports: lead
 
 Row 1 keeps back, deck name, and meta chips (card count, legality, visibility) on a single line. Stat block labels stay visible on row 2 (short labels **Max** / **Total**, uppercase via CSS). Mobile `layout-mobile` unchanged.
 
-**Header stat icons** (`.layout-desktop .deck-editor__header .stat-icon-badge--lg`): `StatIconBadge` `lg` scaled to **90%** (40px → 36px, value font 16px → 14.4px). Card-tile stat icons in the deck body remain full `lg` (40px).
+**Header stat icons** (`.layout-desktop .deck-editor__header .stat-icon-badge--lg`): `StatIconBadge` `lg` scaled to **90%** (40px → 36px, value overlay 16px → 14.4px). Card-tile stat icons in the deck body use full `lg` (40px). Each badge centers the visible digits on the number area of its artwork. Longer values fit that area with horizontal compression.
 
 **Stat tooltips** (concise, on hover):
 - Threat: `Threat: {n}` (or `{n}/76` over cap) via `formatThreatTooltip`
