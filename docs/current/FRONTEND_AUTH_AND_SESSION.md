@@ -51,9 +51,9 @@ Content-Type: application/json
 { "success": true, "data": { "userId": "...", "username": "...", "role": "USER" } }
 ```
 
-The response sets a `Set-Cookie: sessionId=...` header. The cookie is **HttpOnly** and **SameSite=Lax** (the HTTP-safe default; it becomes `Secure; SameSite=Strict` only when `COOKIE_SECURE=true` for a real HTTPS deployment). **Lifetime:** a **sliding 2-hour** session — the server slides the expiry and re-issues the cookie on every authenticated request, so active users stay logged in; the session only expires after ~2 hours of inactivity.
+The response sets a `Set-Cookie: sessionId=...` header. The cookie is **HttpOnly** and **SameSite=Lax** (the HTTP-safe default; it becomes `Secure; SameSite=Strict` only when `COOKIE_SECURE=true` for a real HTTPS deployment). The browser cookie and server session each have a **rolling 4-hour lifetime**. Protected cookie-authenticated requests, `GET /api/auth/me`, and `POST /api/auth/session/renew` renew both. An expired session returns `401` and cannot be renewed.
 
-> **Legacy vs v1 envelope:** `/api/auth/login` uses the legacy `{ success, data, error }` shape, not the v1 envelope. For new frontend code, prefer the v1 login endpoint (see §5).
+The web app calls `POST /api/auth/session/renew` at startup and about once per minute during activity in a visible tab. Pointer, keyboard, and scroll gestures can renew the session even when the page uses cached data. Network or server failures allow a retry on further activity after 15 seconds. Leaving the tab open without interacting does not schedule a renewal.
 
 ---
 

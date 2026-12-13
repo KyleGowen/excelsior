@@ -27,6 +27,7 @@ import {
 import { preloadGoogleAuthClient } from '../lib/auth/googleAuthClient';
 import { describeGoogleSignInError } from '../lib/auth/googleSignInErrors';
 import { clearGoogleAuthReturn, postAuthPath, takeGoogleAuthReturn } from '../lib/auth/postAuthNavigation';
+import { useSessionRenewal } from '../lib/auth/useSessionRenewal';
 import type { AppUser } from '../lib/api/types';
 
 export interface AuthContextValue {
@@ -79,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const user = userQuery.data ?? null;
+  const changeAccount = useSessionRenewal(user?.id);
 
   const setUser = useCallback(
     (next: AppUser | null) => {
@@ -92,22 +94,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (username: string, password: string) => {
-      const u = await apiLogin(username, password);
+      const u = await changeAccount(() => apiLogin(username, password));
       if (!u) throw new Error('Could not sign in. Please try again.');
       setUser(u);
       return u;
     },
-    [setUser],
+    [changeAccount, setUser],
   );
 
   const signUp = useCallback(
     async (username: string, email: string, password: string) => {
-      const u = await apiSignUp(username, email, password);
+      const u = await changeAccount(() => apiSignUp(username, email, password));
       if (!u) throw new Error('Could not create account. Please try again.');
       setUser(u);
       return u;
     },
-    [setUser],
+    [changeAccount, setUser],
   );
 
   const signInWithGoogle = useCallback(async () => {
@@ -116,11 +118,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setGoogleRedirectError(null);
     const result = await googleAuth.signInWithPopup();
     const idToken = await result.user.getIdToken();
-    const u = await completeGoogleSignIn(idToken);
+    const u = await changeAccount(() => completeGoogleSignIn(idToken));
     if (!u) throw new Error('Could not sign in with Google. Please try again.');
     setUser(u);
     return u;
-  }, [googleAuthQuery.data, setUser]);
+  }, [changeAccount, googleAuthQuery.data, setUser]);
 
   const signInWithGoogleRedirect = useCallback(async () => {
     const googleAuth = googleAuthQuery.data;
@@ -141,7 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(async (result) => {
         if (!result || !active) return;
         const idToken = await result.user.getIdToken();
-        const u = await completeGoogleSignIn(idToken);
+        const u = await changeAccount(() => completeGoogleSignIn(idToken));
         if (!u) throw new Error('Could not sign in with Google. Please try again.');
         if (active) {
           const saved = takeGoogleAuthReturn();
@@ -159,9 +161,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [googleAuthQuery.data, setUser]);
+  }, [changeAccount, googleAuthQuery.data, setUser]);
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(() => changeAccount(async () => {
     await apiLogout();
     setIsSwitchingAccount(true);
     try {
@@ -175,7 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsSwitchingAccount(false);
     }
-  }, [setUser]);
+  }), [changeAccount, setUser]);
 
   const refetchUser = userQuery.refetch;
   const retryAuth = useCallback(async () => {

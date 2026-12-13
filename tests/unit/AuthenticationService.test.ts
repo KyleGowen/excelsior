@@ -80,6 +80,7 @@ describe('AuthenticationService', () => {
 
     mockResponse = {
       status: jest.fn().mockReturnThis(),
+      set: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
       redirect: jest.fn().mockReturnThis(),
       cookie: jest.fn().mockReturnThis(),
@@ -379,7 +380,7 @@ describe('AuthenticationService', () => {
   });
 
   describe('handleSessionValidation', () => {
-    it('should return user data when user is authenticated', async () => {
+    it('returns user data and reissues the four-hour cookie for a valid session', async () => {
       const user: User = {
         id: 'user-id',
         name: 'testuser',
@@ -394,6 +395,10 @@ describe('AuthenticationService', () => {
 
       await authService.handleSessionValidation(mockRequest as Request, mockResponse as Response);
 
+      expect(mockResponse.set).toHaveBeenCalledWith('Cache-Control', 'no-store');
+      expect(mockResponse.cookie).toHaveBeenCalledWith('sessionId', sessionId, expect.objectContaining({
+        maxAge: 4 * 60 * 60 * 1000,
+      }));
       expect(mockResponse.json).toHaveBeenCalledWith({
         success: true,
         data: user
@@ -405,6 +410,8 @@ describe('AuthenticationService', () => {
 
       await authService.handleSessionValidation(mockRequest as Request, mockResponse as Response);
 
+      expect(mockResponse.set).toHaveBeenCalledWith('Cache-Control', 'no-store');
+      expect(mockResponse.cookie).not.toHaveBeenCalled();
       expect(mockResponse.status).toHaveBeenCalledWith(401);
       expect(mockResponse.json).toHaveBeenCalledWith({
         success: false,

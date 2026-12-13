@@ -61,8 +61,10 @@ If session setup fails, it shows a retry action.
 `{ user, isGuest, isLoading, login, signUp, signInWithGoogle, logout, retryAuth }`.
 
 - Bootstraps by fetching app config (`GET /api/v1/config/app`, sets the CDN base) and the
-  current user (`GET /api/auth/me`). A 401 creates a Guest session before the app shell renders.
-- **Response shape note (important):** `/api/auth/me` returns `{ id, name, email, role }`
+  current user (`POST /api/auth/session/renew`). A 401 creates a Guest session before the app shell renders.
+- Active browsing in a visible tab normally renews the 4-hour session and cookie once per minute.
+  Renewal runs on user interaction. An idle tab does not automatically renew the session.
+- **Response shape note (important):** session renewal returns `{ id, name, email, role }`
   while `/api/auth/login` returns `{ userId, username, role }`. `normaliseUser` in
   [`lib/api/auth.ts`](../../frontend/src/lib/api/auth.ts) accepts **both** (`id || userId`,
   `username || name`).

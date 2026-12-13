@@ -89,10 +89,10 @@ Per-IP rate limits apply to several deck mutations (creation, updates, card chan
 ### Session cookie
 
 - **Name:** `sessionId`
-- **Attributes (default, HTTP):** `httpOnly`, `sameSite: 'lax'`, `secure: false`, **max age ~2 hours**
+- **Attributes (default, HTTP):** `httpOnly`, `sameSite: 'lax'`, `secure: false`, **max age 4 hours**
 - **Attributes when `COOKIE_SECURE=true` (HTTPS opt-in):** `httpOnly`, `sameSite: 'strict'`, `secure: true`
 - **Deterministic:** attributes depend only on `COOKIE_SECURE` (not on `req.secure`/`X-Forwarded-Proto`), so a proxy or a browser pinned to HTTPS by a stale HSTS header can never cause a `Secure` cookie to be dropped on the HTTP site.
-- **Rolling:** the cookie is re-issued on every authenticated request, so the browser cookie's max age tracks the server-side sliding 2-hour session (active users are not logged out at a fixed 2-hour cap).
+- **Rolling:** protected cookie-authenticated requests and the session endpoints below renew both the cookie and the server-side session for **4 hours**. Public browse responses can be cached and do not reissue the cookie. The web app renews separately during browsing activity.
 
 Successful login, signup, or Google sign-in sets this cookie. Send it on subsequent requests (`credentials: 'include'` in `fetch`, or browser same-origin navigation).
 
@@ -266,9 +266,11 @@ Host: localhost:8085
 
 Clears server session and `sessionId` cookie.
 
-### `GET /api/auth/me`
+### `GET /api/auth/me` and `POST /api/auth/session/renew`
 
 **Auth:** Session cookie.
+
+Both endpoints renew an existing session and reissue its 4-hour cookie. `POST /api/auth/session/renew` takes no body. The web app uses it to check sign-in at startup and on browsing activity because POST bypasses shared caches. Responses include `Cache-Control: no-store`.
 
 **Response 200:**
 
@@ -496,7 +498,7 @@ Quick lookup: **method**, **path**, **source file**.
 |--------|------|------|
 | * | `/src/resources` (+ setup mounts), `/assets/*` when SPA built | `static-health.routes.ts`, `middleware/setup.ts` |
 | GET | `/health`, `/health/deep` (deep health), `/health/live` (liveness, no DB), `/health/ready` (readiness, SELECT 1) | `static-health.routes.ts` |
-| POST | `/api/auth/login`, `/signup`, `/google`, `/logout` | `auth.routes.ts` |
+| POST | `/api/auth/login`, `/signup`, `/google`, `/logout`, `/session/renew` | `auth.routes.ts` |
 | GET | `/api/auth/me`, `/api/config/firebase`, `/api/v1/config/app` (JSON CDN config) | `auth.routes.ts` |
 | POST | `/api/users/change-password` | `users-debug.routes.ts` |
 | GET | ~~`/api/decks`~~ (removed) | *use* **`GET /api/v1/decks`** · [`decks.http.ts`](src/api/http/decks.http.ts) |

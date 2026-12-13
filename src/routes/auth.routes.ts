@@ -22,6 +22,7 @@ export function registerAuthRoutes(app: express.Application, deps: AuthRoutesDep
   app.post('/api/auth/google', (req, res) => deps.authService.handleGoogleLogin(req, res));
   app.post('/api/auth/logout', (req, res) => deps.authService.handleLogout(req, res));
   app.get('/api/auth/me', (req, res) => deps.authService.handleSessionValidation(req, res));
+  app.post('/api/auth/session/renew', (req, res) => deps.authService.handleSessionValidation(req, res));
 
   app.get('/api/config/firebase', (req, res) => {
     const apiKey = process.env.FIREBASE_API_KEY || '';

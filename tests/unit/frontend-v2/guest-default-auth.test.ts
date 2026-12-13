@@ -16,7 +16,9 @@ describe('default Guest session', () => {
 
     await expect(loadCurrentUserOrGuest()).resolves.toMatchObject({ id: 'member-1', role: 'USER' });
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch.mock.calls[0]?.[0]).toBe('/api/auth/me');
+    expect(fetch).toHaveBeenCalledWith('/api/auth/session/renew', expect.objectContaining({
+      method: 'POST', credentials: 'include',
+    }));
   });
 
   it('starts Guest mode only after a missing or expired session', async () => {
@@ -27,7 +29,7 @@ describe('default Guest session', () => {
       }));
 
     await expect(loadCurrentUserOrGuest()).resolves.toMatchObject({ id: 'guest-1', role: 'GUEST' });
-    expect(fetch.mock.calls.map(([path]) => path)).toEqual(['/api/auth/me', '/api/auth/login']);
+    expect(fetch.mock.calls.map(([path]) => path)).toEqual(['/api/auth/session/renew', '/api/auth/login']);
     expect(JSON.parse((fetch.mock.calls[1]?.[1] as RequestInit).body as string)).toEqual({
       username: 'guest', password: 'guest',
     });

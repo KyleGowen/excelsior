@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 
 /** Server-side session TTL (must match cookie maxAge in AuthenticationService). */
-export const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
+export const SESSION_TTL_MS = 4 * 60 * 60 * 1000;
 
 export interface ISessionRepository {
   insert(userId: string, sessionToken: string, expiresAt: Date): Promise<void>;
@@ -22,8 +22,8 @@ export class SessionRepository implements ISessionRepository {
     // look expired immediately on non-UTC dev machines).
     await this.pool.query(
       `INSERT INTO sessions (user_id, session_token, expires_at)
-       VALUES ($1, $2, NOW() + INTERVAL '2 hours')`,
-      [userId, sessionToken]
+       VALUES ($1, $2, NOW() + $3::integer * INTERVAL '1 millisecond')`,
+      [userId, sessionToken, SESSION_TTL_MS]
     );
   }
 
@@ -34,10 +34,10 @@ export class SessionRepository implements ISessionRepository {
   async validateAndSlideExpiry(sessionToken: string, _newExpiresAt: Date): Promise<string | null> {
     const result = await this.pool.query<{ user_id: string }>(
       `UPDATE sessions
-       SET expires_at = NOW() + INTERVAL '2 hours', updated_at = CURRENT_TIMESTAMP
+       SET expires_at = NOW() + $2::integer * INTERVAL '1 millisecond', updated_at = CURRENT_TIMESTAMP
        WHERE session_token = $1 AND expires_at > NOW()
        RETURNING user_id`,
-      [sessionToken]
+      [sessionToken, SESSION_TTL_MS]
     );
     return result.rows[0]?.user_id ?? null;
   }
@@ -63,7 +63,7 @@ export class InMemorySessionRepository implements ISessionRepository {
     if (!row) {
       return null;
     }
-    if (Date.now() > row.expiresAtMs) {
+    if (Date.now() >= row.expiresAtMs) {
       this.rows.delete(sessionToken);
       return null;
     }

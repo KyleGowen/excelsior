@@ -470,11 +470,12 @@ export class AuthenticationService {
    * Handle session validation request
    */
   public async handleSessionValidation(req: Request, res: Response): Promise<void> {
+    res.set('Cache-Control', 'no-store');
     try {
       const sessionId = req.cookies?.sessionId;
 
       if (!sessionId) {
-        debugAuth('/api/auth/me DENY: no sessionId cookie', requestAuthContext(req));
+        debugAuth('session check DENY: no sessionId cookie', requestAuthContext(req));
         res.status(401).json({ success: false, error: 'No session found' });
         return;
       }
@@ -482,7 +483,7 @@ export class AuthenticationService {
       const session = await this.validateSession(sessionId);
 
       if (!session) {
-        debugAuth('/api/auth/me DENY: invalid/expired session', {
+        debugAuth('session check DENY: invalid/expired session', {
           token: tokenPrefix(sessionId),
           ...requestAuthContext(req),
         });
@@ -498,6 +499,7 @@ export class AuthenticationService {
         return;
       }
 
+      this.issueSessionCookie(req, res, sessionId);
       res.json({
         success: true,
         data: user
@@ -573,7 +575,7 @@ export class AuthenticationService {
       }
 
       // Rolling cookie: re-issue on every authenticated request so the browser
-      // cookie maxAge tracks the sliding DB session (no hard 2h cap for active
+      // cookie maxAge tracks the sliding DB session (no hard cap for active
       // users), and any stale `Secure` cookie left over from the old HTTPS
       // behavior gets overwritten with the current HTTP-safe attributes.
       this.issueSessionCookie(req, res, sessionId);

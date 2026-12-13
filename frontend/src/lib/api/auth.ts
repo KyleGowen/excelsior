@@ -36,9 +36,9 @@ function normaliseUser(raw: RawMe | null | undefined): AppUser | null {
   };
 }
 
-export async function fetchCurrentUser(request: typeof apiRequest = apiRequest): Promise<AppUser | null> {
+async function resolveSessionUser(request: () => Promise<RawMe>): Promise<AppUser | null> {
   try {
-    const raw = await request<RawMe>('/api/auth/me', { raw: false });
+    const raw = await request();
     const user = normaliseUser(raw);
     if (!user) throw new Error('Invalid session response. Please try again.');
     return user;
@@ -48,9 +48,20 @@ export async function fetchCurrentUser(request: typeof apiRequest = apiRequest):
   }
 }
 
+export function fetchCurrentUser(request: typeof apiRequest = apiRequest): Promise<AppUser | null> {
+  return resolveSessionUser(() => request<RawMe>('/api/auth/me', { raw: false }));
+}
+
+export function renewSession(signal?: AbortSignal): Promise<AppUser | null> {
+  return resolveSessionUser(() => apiRequest<RawMe>('/api/auth/session/renew', {
+    method: 'POST',
+    ...(signal ? { signal } : {}),
+  }));
+}
+
 /** Establish a Guest session only when there is no valid session. */
 export async function loadCurrentUserOrGuest(): Promise<AppUser> {
-  const user = await fetchCurrentUser();
+  const user = await renewSession();
   if (user) return user;
   const guest = await loginAsGuest();
   if (!guest) throw new Error('Could not start Guest mode. Please try again.');

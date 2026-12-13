@@ -71,6 +71,7 @@ describe('Authentication Scenarios Integration Tests', () => {
       
       // Extract session ID from cookie
       const cookieHeader = loginResponse.headers['set-cookie'][0];
+      expect(cookieHeader).toContain('Max-Age=14400');
       const sessionMatch = cookieHeader.match(/sessionId=([^;]+)/);
       expect(sessionMatch).toBeDefined();
       sessionId = sessionMatch![1];
@@ -90,6 +91,52 @@ describe('Authentication Scenarios Integration Tests', () => {
       expect(validationResponse.body.success).toBe(true);
       expect(validationResponse.body.data.id).toBe(testUser.id);
       expect(validationResponse.body.data.name).toBe('testuser');
+      expect(validationResponse.headers['cache-control']).toBe('no-store');
+      expect(validationResponse.headers['set-cookie'][0]).toContain('Max-Age=14400');
+    });
+
+    it('renews a live browsing session for four hours and rejects it after expiry', async () => {
+      const pool = DataSourceConfig.getInstance().getPool();
+      const loginResponse = await request(app)
+        .post('/api/auth/login')
+        .send({ username: 'testuser', password: 'testuser' })
+        .expect(200);
+      const cookie = loginResponse.headers['set-cookie'][0].split(';')[0];
+      const token = cookie.slice('sessionId='.length);
+
+      try {
+        const issued = await pool.query<{ ttl_seconds: number }>(
+          'SELECT EXTRACT(EPOCH FROM (expires_at - created_at))::int AS ttl_seconds FROM sessions WHERE session_token = $1',
+          [token],
+        );
+        expect(issued.rows[0]?.ttl_seconds).toBe(14_400);
+
+        await pool.query('UPDATE sessions SET expires_at = NOW() + INTERVAL \'5 minutes\' WHERE session_token = $1', [token]);
+        const renewed = await request(app)
+          .post('/api/auth/session/renew')
+          .set('Cookie', cookie)
+          .expect(200);
+
+        expect(renewed.body.data.id).toBe(testUser.id);
+        expect(renewed.headers['cache-control']).toBe('no-store');
+        expect(renewed.headers['set-cookie'][0]).toContain(`${cookie}; Max-Age=14400`);
+        const persisted = await pool.query<{ ttl_seconds: number }>(
+          'SELECT EXTRACT(EPOCH FROM (expires_at - updated_at))::int AS ttl_seconds FROM sessions WHERE session_token = $1',
+          [token],
+        );
+        expect(persisted.rows[0]?.ttl_seconds).toBe(14_400);
+
+        await pool.query('UPDATE sessions SET expires_at = NOW() WHERE session_token = $1', [token]);
+        const expired = await request(app)
+          .post('/api/auth/session/renew')
+          .set('Cookie', cookie)
+          .expect(401);
+
+        expect(expired.headers['cache-control']).toBe('no-store');
+        expect(expired.headers['set-cookie']).toBeUndefined();
+      } finally {
+        await pool.query('DELETE FROM sessions WHERE session_token = $1', [token]);
+      }
     });
 
     it('should access protected USER routes', async () => {
