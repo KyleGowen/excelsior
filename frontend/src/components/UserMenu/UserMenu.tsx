@@ -6,11 +6,12 @@ import { resolveUserDisplayName } from '../../lib/auth/resolveUserDisplayName';
 import { HelpFeedbackFlow } from '../HelpFeedback';
 import './UserMenu.css';
 
-export function UserMenu() {
+export function UserMenu({ variant = 'header' }: { variant?: 'header' | 'rail' }) {
   const { user, isGuest } = useAuth();
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -18,7 +19,9 @@ export function UserMenu() {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      if (ref.current?.contains(document.activeElement)) toggleRef.current?.focus();
     };
     document.addEventListener('mousedown', onClick);
     document.addEventListener('keydown', onKey);
@@ -32,6 +35,7 @@ export function UserMenu() {
 
   const shownName = isGuest ? 'Guest' : resolveUserDisplayName(user);
   const initial = (shownName || '?').charAt(0).toUpperCase();
+  const isRail = variant === 'rail';
 
   const openHelp = () => {
     setOpen(false);
@@ -40,17 +44,24 @@ export function UserMenu() {
 
   return (
     <>
-      <div className="user-menu" ref={ref}>
+      <div className={isRail ? 'user-menu user-menu--rail' : 'user-menu'} ref={ref}>
         <button
+          ref={toggleRef}
           type="button"
           className="user-menu__toggle"
           onClick={() => setOpen((o) => !o)}
+          aria-label={isRail ? `Account menu for ${shownName}` : undefined}
           aria-haspopup="menu"
           aria-expanded={open}
+          title={isRail ? 'Account menu' : undefined}
         >
           <span className="user-menu__avatar" aria-hidden="true">{initial}</span>
-          <span className="user-menu__name">{shownName}</span>
-          <IconChevronDown className="user-menu__caret" />
+          {!isRail && (
+            <>
+              <span className="user-menu__name">{shownName}</span>
+              <IconChevronDown className="user-menu__caret" />
+            </>
+          )}
         </button>
 
         {open ? (

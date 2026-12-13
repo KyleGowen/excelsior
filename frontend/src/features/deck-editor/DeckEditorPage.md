@@ -10,7 +10,7 @@ adds that deck to Guest Decks. Only the guest account's built-in sample decks ar
 copied on open for temporary editing. Existing `guest_` session decks stay editable.
 
 ## Layout
-- **Left rail**: quick nav (Home, Decks, Collection).
+- **Left rail**: the initial badge beneath the logo opens the shared [account menu](../../components/UserMenu/UserMenu.md) beside the rail. Home, Card Database, Decks, Collection, and Community follow it.
 - **Sticky page header** (`.deck-editor__header`): on **desktop**, stays pinned while the card list scrolls. On **mobile**, the header, type tabs, and card list share one scroll container (`.deck-editor__main`) so metadata scrolls off-screen for more card space. Single **topbar row** (`.deck-editor__topbar`) with three zones:
   - **Leading** (`.deck-editor__topbar-leading`): back button, editable deck name, draw-pile card count (excludes characters, locations, Battlegrounds, missions) + legality badge
   - **Center** (`.deck-editor__stats-panel`): **Threat** `StatIconBadge` (`lg`) left of **Max** (character maximum primaries) and **Total** (deck-wide icon counts via `calculateDeckIconTotals`) — each stat row with a short uppercase label (`.deck-editor__stats-block-label`: **Max** / **Total**) and four `StatIconBadge` overlays. Header stat icons are **90%** of `lg` (36px) on desktop; card-tile icons stay full `lg`. **Desktop narrow main column** (`@container deck-editor-main` ≤1700px): topbar becomes two rows — row 1 keeps back, name, and meta chips on one line plus actions; row 2 is a full-width centered stats panel (see `STYLE_GUIDE_V2.md` § Deck Editor — Desktop header compaction). Section and per-icon `title` tooltips still say “Character max” / “Icon total” for clarity.

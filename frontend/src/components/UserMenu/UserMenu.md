@@ -1,15 +1,15 @@
 # UserMenu
 
-Desktop top-nav avatar + dropdown. Shows the user's initial, name (or "Guest"), and a
-caret; the dropdown links to My Decks and Collection, a disabled "Profile (Soon)" item, and
-Guest sign-in actions or member Log Out.
+Desktop account dropdown shared by the top nav and the deck editor rail. Both variants
+use the same initial badge and render `ProfileMenuContent` for the current account.
+
+- **Header** (default) shows the badge, name, and caret and opens below the button.
+- **Rail** shows only the initial badge and opens to the right of the rail.
 
 ## Behavior
-- Closes on outside click and `Escape`.
-- Renders nothing when there is no authenticated user.
-- Uses `useAuth()` for account state. Supporter promotion and account management are intentionally
-  excluded from the dropdown.
+- Closes on outside click and `Escape`. Escape returns focus to the trigger if focus was inside.
+- Renders for signed-in accounts and Guest sessions once `useAuth()` supplies the user.
 
 ## Notes
-- Mobile uses the AppShell account sheet instead of this menu.
+- Mobile opens the account sheet from `MobileBottomNav`.
 - `aria-haspopup="menu"` / `role="menu"` for accessibility.

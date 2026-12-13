@@ -27,6 +27,25 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Editable: Story = {};
+export const AccountMenuOpen: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  parameters: {
+    authUser: { id: 'storybook-user', username: 'Example player', role: 'ADMIN' },
+  },
+  play: async ({ canvas }) => {
+    const badge = await canvas.findByRole('button', { name: 'Account menu for Example player' });
+    await expect(badge).toHaveTextContent(/^E$/);
+    await userEvent.click(badge);
+    const analytics = await canvas.findByRole('menuitem', { name: 'User Analytics' });
+    await expect(canvas.getByRole('menuitem', { name: 'Biz Ops Dashboard' })).toBeVisible();
+    analytics.focus();
+    await userEvent.keyboard('{Escape}');
+    await expect(badge).toHaveFocus();
+    await expect(badge).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByRole('menuitem', { name: 'Log Out' })).toBeVisible();
+  },
+};
 export const ReadOnly: Story = {
   parameters: { route: '/users/storybook-user/decks/storybook-deck?readonly=true' },
 };

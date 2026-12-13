@@ -158,6 +158,9 @@ account-sheet row (`.account-sheet__toggle`) with `justify-content: space-betwee
 - **Desktop** (`> 900px`): sticky **top nav** (`--top-nav-height: 60px`) with the logo,
   primary links (Home, Database, Decks, Collection), and the user menu on the right. The
   active link is cyan with a soft pill background.
+- **Desktop deck editor:** The account badge is the first rail control beneath the logo.
+  A 42×42px button shows the shared 30px initial badge and opens the same account
+  dropdown to the right of the rail. The dropdown scrolls within the viewport when needed.
 - **Mobile** (`<= 900px`): a fixed **bottom nav** (`--bottom-nav-height: 66px`) with
   icon+label tabs ordered **Database, Decks, Home, Collection, Profile** (Home centered;
   `.bottom-nav__item--home .bottom-nav__icon` at `calc(1.4rem * 1.15)` vs `1.4rem` for other
