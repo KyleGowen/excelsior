@@ -11,7 +11,7 @@ import { ApiError } from '../../lib/api/client';
 import { useFavoriteToggleController } from '../../lib/decks/useFavoriteToggleController';
 import { favoritesQueryKey } from '../../lib/decks/favoritesQueryKey';
 import { clonePreloadedGuestDeck, guestNeedsCloneOnOpen, isGuestDeckId } from '../../lib/decks/guestCloneOnOpen';
-import { formatThreatTooltip } from '../../lib/decks/deckThreat';
+import { formatDeckEditorThreatTooltip } from '../../lib/decks/deckThreat';
 import { evaluationInputKey } from '../../contracts/draftInput';
 import { useDraftEvaluation } from '../../lib/decks/useDraftEvaluation';
 import {
@@ -183,7 +183,7 @@ function DeckThreatStat({ totalThreat }: { totalThreat: number }) {
         type="threat_level"
         value={totalThreat}
         size="lg"
-        title={formatThreatTooltip(totalThreat)}
+        title={formatDeckEditorThreatTooltip(totalThreat)}
       />
     </span>
   );

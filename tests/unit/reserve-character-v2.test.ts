@@ -8,6 +8,7 @@ import {
   formatThreatTooltip,
   MAX_TOTAL_THREAT,
 } from '../../src/services/deck-preview/../deck-evaluation/deckThreat';
+import { formatDeckEditorThreatTooltip } from '../../frontend/src/lib/decks/deckThreat';
 import type { CatalogCard, DeckCardEntry } from '../../frontend/src/lib/api/types';
 
 const chars = [
@@ -139,5 +140,16 @@ describe('formatThreatTooltip', () => {
 
   it('includes denominator when over cap', () => {
     expect(formatThreatTooltip(79)).toBe(`Threat: 79/${MAX_TOTAL_THREAT}`);
+  });
+});
+
+describe('formatDeckEditorThreatTooltip', () => {
+  it.each([
+    [0, 'Threat: 0.  Remaining: 76'],
+    [72, 'Threat: 72.  Remaining: 4'],
+    [76, 'Threat: 76.  Remaining: 0'],
+    [79, 'Threat: 79/76.  Remaining: -3'],
+  ])('reports the remaining threat for a total of %i', (total, expected) => {
+    expect(formatDeckEditorThreatTooltip(total)).toBe(expected);
   });
 });

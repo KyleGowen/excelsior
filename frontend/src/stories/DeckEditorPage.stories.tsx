@@ -27,6 +27,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Editable: Story = {};
+export const ThreatTooltip: Story = {
+  play: async ({ canvas }) => {
+    const threat = await canvas.findByLabelText(/^Threat: 19\.\s+Remaining: 57$/);
+    await expect(threat).toHaveAttribute('title', 'Threat: 19.  Remaining: 57');
+  },
+};
 export const ReadOnly: Story = {
   parameters: { route: '/users/storybook-user/decks/storybook-deck?readonly=true' },
 };
