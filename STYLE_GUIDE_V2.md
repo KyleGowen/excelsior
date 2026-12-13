@@ -407,7 +407,7 @@ Row 1 keeps back, deck name, and meta chips (card count, legality, visibility) o
 **Header stat icons** (`.layout-desktop .deck-editor__header .stat-icon-badge--lg`): `StatIconBadge` `lg` scaled to **90%** (40px → 36px, value overlay 16px → 14.4px). Card-tile stat icons in the deck body use full `lg` (40px). Each badge centers the visible digits on the number area of its artwork. Longer values fit that area with horizontal compression.
 
 **Stat tooltips** (concise, on hover):
-- Threat: `Threat: {n}` (or `{n}/76` over cap) via `formatThreatTooltip`
+- Threat: `Threat: {n}.  Remaining: {remaining}`. Remaining is the tournament cap minus the current total. Over cap, the tooltip shows `{n}/76` with a negative remaining value.
 - Max section: `Character max stats`; each icon: `Character max — {Stat}: {value}`
 - Total section: `Deck icon totals`; each icon: `Icon total — {Stat}: {value}`
 
