@@ -1140,12 +1140,9 @@
   }
 
   .add-cards__team-stat-list .stat-icon-badge--md {
+    --stat-icon-value-size: 16px;
     width: 38px;
     height: 38px;
-  }
-
-  .add-cards__team-stat-list .stat-icon-badge--md .stat-icon-badge__value {
-    font-size: 16px;
   }
 
   .add-cards__team-stat-spacer {
@@ -1393,14 +1390,9 @@
 
 /* Desktop stats header — StatIconBadge lg at 90% (40px → 36px) */
 .layout-desktop .deck-editor__header .stat-icon-badge--lg {
+  --stat-icon-value-size: calc(16px * 0.9);
   width: calc(40px * 0.9);
   height: calc(40px * 0.9);
-}
-.layout-desktop .deck-editor__header .stat-icon-badge--lg .stat-icon-badge__value {
-  font-size: calc(16px * 0.9);
-}
-.layout-desktop .deck-editor__header .stat-icon-badge--lg .stat-icon-badge__value--wide {
-  transform: translateY(2px) scaleX(0.7) scaleY(0.9);
 }
 
 /* ---- Desktop header responsive — two-row layout when cramped ---- */
@@ -1611,17 +1603,9 @@
 
 /* Mobile stats header — StatIconBadge lg at 85% (40px → 34px) */
 .layout-mobile .deck-editor__header .stat-icon-badge--lg {
+  --stat-icon-value-size: calc(16px * 0.85);
   width: calc(40px * 0.85);
   height: calc(40px * 0.85);
-}
-
-.layout-mobile .deck-editor__header .stat-icon-badge--lg .stat-icon-badge__value {
-  font-size: calc(16px * 0.85);
-}
-
-/* Double+ digits keep height and compress horizontally to fit the disc */
-.layout-mobile .deck-editor__header .stat-icon-badge--lg .stat-icon-badge__value--wide {
-  transform: translateY(2px) scaleX(0.7) scaleY(0.9);
 }
 
 .layout-mobile .deck-editor__main {

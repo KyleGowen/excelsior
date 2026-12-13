@@ -429,17 +429,9 @@
 }
 
 .layout-mobile .deck-tile__stats .stat-icon-badge--md {
+  --stat-icon-value-size: 9px;
   width: 22px;
   height: 22px;
-}
-
-.layout-mobile .deck-tile__stats .stat-icon-badge--md .stat-icon-badge__value {
-  font-size: 9px;
-  transform: translateY(1px) scaleY(0.9);
-}
-
-.layout-mobile .deck-tile__stats .stat-icon-badge--md .stat-icon-badge__value--wide {
-  transform: translateY(1px) scaleX(0.7) scaleY(0.9);
 }
 
 .layout-mobile .deck-tile__updated {
