@@ -1,6 +1,7 @@
 import type { DeckValidationRule } from '../deck-validation-rule';
 import type { ValidationError } from '../validation-error';
 import type { DeckValidationContext } from '../deck-validation-context';
+import { hasCecilAllyDefenseAllowance } from '../../../utils/deckInherentAbilities';
 import { deckCardMapKey, deckCardTypeKeyPrefix, statForPowerType } from '../deck-validation-utils';
 import { deckValidationMessages } from '../deck-validation-messages';
 
@@ -8,6 +9,8 @@ export class UnusableAllyUniverseRule implements DeckValidationRule {
     readonly id = 'unusable_universe_ally';
 
     validate(ctx: DeckValidationContext): ValidationError[] {
+        if (hasCecilAllyDefenseAllowance(ctx.characterNames)) return [];
+
         const errors: ValidationError[] = [];
         const allyDeck = ctx.cards.filter(c => deckCardTypeKeyPrefix(c.type) === 'ally_universe');
         const singleCharacterRowTeam = ctx.characterCards.length === 1;

@@ -1,4 +1,5 @@
 import type { CharacterStatRow } from './types';
+import { baseCharacterName, teamHasCharacterNamed } from '../../utils/deckInherentAbilities';
 
 /** Multi Power cards are legal in any Venture deck; no character-stat grid gate. */
 export function isMultiPowerPowerCardType(powerType: string): boolean {
@@ -107,30 +108,6 @@ export function normalizeAngryMobVariant(v: string): string {
   return v.toLowerCase().replace(/\s+/g, ' ').trim().replace(/s$/, '');
 }
 
-function baseCharacterName(name: string): string {
-  return name.split(' (')[0].trim().toLowerCase();
-}
-
-function teamHasCharacterNamed(characterNames: string[], expectedName: string): boolean {
-  const normalizedExpected = expectedName.toLowerCase();
-  return characterNames.some((name) => baseCharacterName(name) === normalizedExpected);
-}
-
-/** Alpha may use only level 6 and 7 Intelligence Power cards when Walkers: Herd started on her team. */
-export function hasAlphaIntelligencePowerCardAllowance(
-  characterName: string,
-  startingCharacterNames: string[],
-  powerType: string,
-  value: number,
-): boolean {
-  return (
-    baseCharacterName(characterName) === 'alpha and the whisperers'
-    && teamHasCharacterNamed(startingCharacterNames, 'Walkers: Herd')
-    && powerType === 'Intelligence'
-    && (value === 6 || value === 7)
-  );
-}
-
 function effectiveStartingTeamGridStats(
   char: CharacterStatRow,
   startingCharacterNames: string[],
@@ -145,7 +122,7 @@ function effectiveStartingTeamGridStats(
   };
 }
 
-/** Power-card overrides plus starting-team grid conditions. */
+/** John Carter's Brute Force override plus starting-team grid conditions. */
 export function effectiveCharacterStats(
   char: CharacterStatRow,
   startingCharacterNames: string[] = [char.name],
@@ -154,7 +131,6 @@ export function effectiveCharacterStats(
   return {
     ...effectiveStartingTeamGridStats(char, startingCharacterNames),
     brute_force: Math.max(char.brute_force || 0, nameLower.includes('john carter') ? 8 : 0),
-    intelligence: Math.max(char.intelligence || 0, nameLower.includes('time traveler') ? 8 : 0),
   };
 }
 

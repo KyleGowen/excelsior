@@ -138,8 +138,8 @@ export class DeckDraftEvaluationService {
             return { name: String(c.name), energy: Number(c.energy ?? 0), combat: Number(c.combat ?? 0), brute_force: Number(c.brute_force ?? 0), intelligence: Number(c.intelligence ?? 0) };
         });
         const ordinary = effectiveTeamCharacterStats(printed);
-        // KO baseline uses Power/Training overrides, even after their source teammate is KO'd.
-        const effective = ordinary.map(c => ({ ...c, brute_force: Math.max(c.brute_force, c.name.toLowerCase().includes('john carter') ? 8 : 0), intelligence: Math.max(c.intelligence, c.name.toLowerCase().includes('time traveler') ? 8 : 0) }));
+        // Preserve John Carter's effective Brute Force in the KO grid.
+        const effective = ordinary.map(c => ({ ...c, brute_force: Math.max(c.brute_force, c.name.toLowerCase().includes('john carter') ? 8 : 0) }));
         const ko = new Set(input.koCharacterIds);
         const active = effective.filter((_, i) => !ko.has(characterCards[i].cardId));
         const reasons = this.validator.validateResolvedDeck(cards, catalog);

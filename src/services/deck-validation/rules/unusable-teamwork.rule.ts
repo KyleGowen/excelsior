@@ -1,6 +1,7 @@
 import type { DeckValidationRule } from '../deck-validation-rule';
 import type { ValidationError } from '../validation-error';
 import type { DeckValidationContext } from '../deck-validation-context';
+import { hasNeganCombatAttackAllowance } from '../../../utils/deckInherentAbilities';
 import { deckCardMapKey, deckCardTypeKeyPrefix, statForPowerType } from '../deck-validation-utils';
 import { deckValidationMessages } from '../deck-validation-messages';
 
@@ -21,7 +22,10 @@ export class UnusableTeamworkRule implements DeckValidationRule {
 
             const requiredValue = parseInt(toUseMatch[1], 10);
             const powerType = toUseMatch[2];
-            const canUse = ctx.characterStats.some(char => statForPowerType(char, powerType) >= requiredValue);
+            const canUse = ctx.characterStats.some(char =>
+                statForPowerType(char, powerType) >= requiredValue ||
+                hasNeganCombatAttackAllowance(char.name, powerType, requiredValue)
+            );
 
             if (!canUse) {
                 errors.push({

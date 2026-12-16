@@ -1,8 +1,12 @@
+import {
+  hasCecilAllyDefenseAllowance,
+  hasInherentPowerCardAllowance,
+  hasNeganCombatAttackAllowance,
+} from '../../utils/deckInherentAbilities';
 import type { CatalogCard, CatalogType } from '../catalog-presentation/types';
 const catalogTypeSupportsHideUnusables = (type: CatalogType) => !['characters', 'missions', 'locations', 'battlegrounds'].includes(type);
 import {
   GLOBAL_DEFENSE_AGENCY_BATTLEGROUND_NAME,
-  hasAlphaIntelligencePowerCardAllowance,
   isGdaAnyCharacterSpecial,
   isRainbowBridgeAnyCharacterSpecial,
   RAINBOW_BRIDGE_BATTLEGROUND_NAME,
@@ -74,7 +78,7 @@ function isPowerCardUsable(card: CatalogCard, ctx: DeckUsabilityContext): boolea
   return ctx.characterStats.some(
     (char) => (
       statForPowerTypeWithSpecialCases(char, powerType, ctx.characterNames) >= value
-      || hasAlphaIntelligencePowerCardAllowance(
+      || hasInherentPowerCardAllowance(
         char.name,
         ctx.characterNames,
         powerType,
@@ -92,7 +96,10 @@ function isTeamworkUsable(card: CatalogCard, ctx: DeckUsabilityContext): boolean
   const requiredValue = parseInt(toUseMatch[1], 10);
   const powerType = toUseMatch[2];
 
-  return ctx.characterStats.some((char) => statForPowerType(char, powerType) >= requiredValue);
+  return ctx.characterStats.some((char) =>
+    statForPowerType(char, powerType) >= requiredValue
+    || hasNeganCombatAttackAllowance(char.name, powerType, requiredValue),
+  );
 }
 
 function isBasicUniverseUsable(card: CatalogCard, ctx: DeckUsabilityContext): boolean {
@@ -104,7 +111,10 @@ function isBasicUniverseUsable(card: CatalogCard, ctx: DeckUsabilityContext): bo
 
   if (!buType || requiredValue <= 0) return true;
 
-  return ctx.characterStats.some((char) => statForPowerType(char, buType) >= requiredValue);
+  return ctx.characterStats.some((char) =>
+    statForPowerType(char, buType) >= requiredValue
+    || hasNeganCombatAttackAllowance(char.name, buType, requiredValue),
+  );
 }
 
 function isTrainingUsable(card: CatalogCard, ctx: DeckUsabilityContext): boolean {
@@ -122,6 +132,8 @@ function isTrainingUsable(card: CatalogCard, ctx: DeckUsabilityContext): boolean
 }
 
 function isAllyUniverseUsable(card: CatalogCard, ctx: DeckUsabilityContext): boolean {
+  if (hasCecilAllyDefenseAllowance(ctx.characterNames)) return true;
+
   const statToUse = String(card.stat_to_use ?? '');
   const statTypeToUse = String(card.stat_type_to_use ?? '');
   const valueMatch = statToUse.match(/(\d+)\s+or\s+(less|higher)/i);

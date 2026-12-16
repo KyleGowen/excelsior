@@ -43,7 +43,7 @@ Route: `/users/:userId/decks/:deckId` — [`DeckEditorPage.tsx`](../../frontend/
 - **Availability**: Signed-in **GUEST**, **USER**, and **ADMIN** sessions. Signed-out visitors see no KO control. Read-only shared decks: KO still available for signed-in visitors (simulation only; no deck mutation).
 - **Layout**: Single grouped tile grid by catalog type.
 - **Dimming**: Affected cards get `.deck-editor__card--ko-dimmed` on **art only** (`.deck-editor__card-media` filter); footer controls stay full contrast.
-- **Stats header**: **Character max** row uses active (non-KO) characters when `koCharacterIds.size > 0` via `calculateActiveTeamStats`. **Icon totals** stay deck-wide.
+- **Stats header**: **Character max** row uses active (non-KO) characters when `koCharacterIds.size > 0`. **Icon totals** stay deck-wide.
 - **Draw Hand**: [`DrawHandPanel`](../../frontend/src/features/deck-editor/DrawHandPanel.tsx) dims KO-affected drawn cards via `shouldDimDeckCard` (re-renders on KO toggle without re-drawing). Full spec: [`DRAW_HAND_FEATURE.md`](DRAW_HAND_FEATURE.md).
 - **Mobile**: Same tile-footer `KoToggleButton` (not a separate overflow menu).
 
@@ -62,7 +62,8 @@ Full feature notes: [`DeckEditorPage.md`](../../frontend/src/features/deck-edito
 
 | File | Role |
 |------|------|
-| [`simulateKo.ts`](../../frontend/src/lib/decks/simulateKo.ts) | Pure dimming rules (`shouldDimDeckCard`, `buildKoDimmingContext`, `calculateActiveTeamStats`, etc.) |
+| [`simulateKo.ts`](../../src/services/deck-preview/simulateKo.ts) | Dimming rules evaluated by the backend |
+| [`simulateKo.ts`](../../frontend/src/lib/decks/simulateKo.ts) | Applies the backend dimming results to deck and hand cards |
 | [`DeckEditorPage.tsx`](../../frontend/src/features/deck-editor/DeckEditorPage.tsx) | React state `koCharacterIds: Set<string>` |
 | [`KoToggleButton.tsx`](../../frontend/src/features/deck-editor/KoToggleButton.tsx) | Character tile KO control |
 | [`DrawHandPanel.tsx`](../../frontend/src/features/deck-editor/DrawHandPanel.tsx) | Draw Hand KO dimming integration |
@@ -77,18 +78,18 @@ State: `koCharacterIds: Set<string>` in React (`DeckEditorPage.tsx`).
 
 **KO toggle flow:**
 1. User clicks KO → update `koCharacterIds`
-2. Re-render deck grid and open Draw Hand panel (if any)
-3. `shouldDimDeckCard` applied per card
+2. The draft evaluation computes dimming for the active roster
+3. The deck grid and open Draw Hand panel apply the result per card
 
 **Dimming logic** (in `simulateKo.ts`):
 
 - **Characters**: dimmed if card ID is in `koCharacterIds`
 - **Special / Advanced Universe**: dimmed if they belong to a KO'd character; Angry Mob specials use their generic or variant-specific ownership rules, and "Any Character" specials never dim
 - **Power**: dimmed if no active character meets requirement (Any-Power = max of four; Multi-Power = sum of two highest)
-- **Teamwork / Ally**: team stat rules + single-character rule when only one active remains
+- **Teamwork / Ally**: team stat rules and the single-character rule, with Cecil's defensive Ally permission
 - **Training / Basic Universe**: dimmed if no active character can use the card
 
-**Special character overrides:** John Carter (Brute Force treated as 8), Time Traveler (Intelligence treated as 8).
+**Special character permissions:** The preview applies the active characters' card-specific permissions below.
 
 ---
 
@@ -101,7 +102,7 @@ State: `koCharacterIds: Set<string>` in React (`DeckEditorPage.tsx`).
 | **Advanced Universe** | Belongs to KO'd character (by name) |
 | **Power** | No active character can meet requirement |
 | **Teamwork** | Team can't meet requirement OR only one active character remains |
-| **Ally** | No active character meets requirement OR only one active character remains |
+| **Ally** | No active character meets the requirement or only one active character remains, unless Cecil can block |
 | **Training** | No active character can use the training |
 | **Basic Universe** | No active character meets requirement |
 
@@ -111,12 +112,12 @@ State: `koCharacterIds: Set<string>` in React (`DeckEditorPage.tsx`).
 
 ## Tests
 
-**File**: `tests/unit/simulate-ko.test.ts`
+**Files**: `tests/unit/simulate-ko.test.ts` and `tests/unit/deck-inherent-abilities.test.ts`.
 
-**Coverage**: Character, special, power (incl. Multi-Power sum-of-two-highest), teamwork, ally, training, basic universe, single-character rule, John Carter / Time Traveler overrides, and edge cases.
+**Coverage**: Character, special, Power (including Multi-Power), Teamwork, Ally, Training, Basic Universe, the single-character rule, and inherent abilities. Catalog-backed cases check that KO removes ability eligibility from the preview while legality still uses the starting deck.
 
 ```bash
-npm run test:unit -- simulate-ko.test.ts
+npm run test:unit -- simulate-ko.test.ts deck-inherent-abilities.test.ts
 ```
 
 **Integration**: `tests/integration/ko-feature-dimming.test.ts` — deck construction with all card types affected by KO.
@@ -141,16 +142,18 @@ CSS: [`DeckEditorPage.css`](../../frontend/src/features/deck-editor/DeckEditorPa
 
 ### Single Character Rule
 
-When total characters > 1, at least one is KO'd, and only one active remains: all teamwork and ally cards dim.
+When a KO leaves one active character, Teamwork and ordinary Ally plays dim. Cecil can still use Ally cards to block attacks against himself.
 
 ### Multi-Power Calculation
 
 Multi-Power requires the **sum of a character's two highest stats** (not Math.max). Supports `'Multi-Power'` and `'Multi Power'` variants.
 
-### Character Stat Overrides
+### Inherent Abilities
 
-- **John Carter**: Brute Force treated as 8
-- **Time Traveler**: Intelligence treated as 8
+- **John Carter** has effective Brute Force 8.
+- **Negan** qualifies for Combat Power, Combat Basic Universe, and Combat Teamwork requirements up to 8 when attacking.
+- **Cecil And The G.D.A.** can block an attack against himself or a teammate with any Ally Universe card, ignoring its play requirements.
+- **Time Traveler** can defend with level 7 and 8 Intelligence Power cards.
 
 ### Angry Mob Special Ownership
 

@@ -1,6 +1,7 @@
 import type { DeckValidationRule } from '../deck-validation-rule';
 import type { ValidationError } from '../validation-error';
 import type { DeckValidationContext } from '../deck-validation-context';
+import { hasNeganCombatAttackAllowance } from '../../../utils/deckInherentAbilities';
 import { deckCardMapKey, deckCardTypeKeyPrefix, statForPowerType } from '../deck-validation-utils';
 import { deckValidationMessages } from '../deck-validation-messages';
 
@@ -24,7 +25,10 @@ export class UnusableBasicUniverseRule implements DeckValidationRule {
 
             if (!buType || requiredValue <= 0) continue;
 
-            const canUse = ctx.characterStats.some(char => statForPowerType(char, buType) >= requiredValue);
+            const canUse = ctx.characterStats.some(char =>
+                statForPowerType(char, buType) >= requiredValue ||
+                hasNeganCombatAttackAllowance(char.name, buType, requiredValue)
+            );
             if (!canUse) {
                 errors.push({
                     rule: 'unusable_universe',

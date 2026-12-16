@@ -418,6 +418,8 @@ Row 1 keeps back, deck name, and meta chips (card count, legality, visibility) o
 | KO active (`.deck-editor__ko-btn.is-active`) | `--color-ko` fill, `--color-text-on-accent` label |
 | KO-dimmed card (`.deck-editor__card--ko-dimmed .deck-editor__card-media`) | `filter: grayscale(0.7) brightness(0.55)` on art only — matches `CardTile` dimming; footer controls stay full contrast |
 
+KO dimming accounts for Negan's Combat attacks, Cecil's Ally blocks, and Time Traveler's Intelligence Power defenses while the relevant character is active. Add Cards' **Hide Unusables** and the legality badge use the starting roster.
+
 ### Deck Editor — Pre-Placed
 Owner-only toggle (eligible cards) that marks a card as placed at game start (`exclude_from_draw`). The active status is visible on public/read-only deck tiles and inspectors; only the owner can change it. Full spec: [`DeckEditorPage.md`](frontend/src/features/deck-editor/DeckEditorPage.md#pre-placed). Eligibility: [`prePlaced.ts`](frontend/src/lib/decks/prePlaced.ts).
 

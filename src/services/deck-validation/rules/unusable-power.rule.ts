@@ -1,9 +1,9 @@
 import type { DeckValidationRule } from '../deck-validation-rule';
 import type { ValidationError } from '../validation-error';
 import type { DeckValidationContext } from '../deck-validation-context';
+import { hasInherentPowerCardAllowance } from '../../../utils/deckInherentAbilities';
 import {
     deckCardMapKey,
-    hasAlphaIntelligencePowerCardAllowance,
     isMultiPowerPowerCardType,
     statForPowerType
 } from '../deck-validation-utils';
@@ -31,7 +31,7 @@ export class UnusablePowerRule implements DeckValidationRule {
                     const characterStat = statForPowerType(char, powerType);
                     return (
                         characterStat >= value ||
-                        hasAlphaIntelligencePowerCardAllowance(
+                        hasInherentPowerCardAllowance(
                             char.name,
                             ctx.characterNames,
                             powerType,

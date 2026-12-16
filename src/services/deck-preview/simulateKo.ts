@@ -1,9 +1,13 @@
+import {
+  hasCecilAllyDefenseAllowance,
+  hasInherentPowerCardAllowance,
+  hasNeganCombatAttackAllowance,
+} from '../../utils/deckInherentAbilities';
 import type { CatalogCard, DeckCardEntry } from './types';
 import { specialCardMatchesCharacter } from './catalog';
 import type { CharacterStatRow } from '../deck-candidates/types';
 import {
   effectiveCharacterStats,
-  hasAlphaIntelligencePowerCardAllowance,
   specialLinkedCharacterName,
   statForPowerType,
   trainingTypeAtOrBelowCap,
@@ -234,10 +238,14 @@ function dimTeamworkCard(cardData: CatalogCard, ctx: KoDimmingContext): boolean 
   const requiredValue = parseInt(toUseMatch[1], 10);
   const requiredType = toUseMatch[2];
   const maxStat = maxTeamStatForTeamwork(ctx.teamStats, requiredType);
-  return maxStat < requiredValue;
+  return maxStat < requiredValue && !ctx.activeCharacterNames.some((name) =>
+    hasNeganCombatAttackAllowance(name, requiredType, requiredValue),
+  );
 }
 
 function dimAllyCard(cardData: CatalogCard, ctx: KoDimmingContext): boolean {
+  if (hasCecilAllyDefenseAllowance(ctx.activeCharacterNames)) return false;
+
   if (ctx.shouldDimTeamworkAndAllyForSingleCharacter) {
     return true;
   }
@@ -279,7 +287,7 @@ function dimTrainingCard(cardData: CatalogCard, ctx: KoDimmingContext): boolean 
 }
 
 function dimBasicUniverseCard(cardData: CatalogCard, ctx: KoDimmingContext): boolean {
-  const buType = String(cardData.type ?? '');
+  const buType = String(cardData.type ?? cardData.basic_skill_type ?? '');
   const buValueMatch = String(cardData.value_to_use ?? '').match(/(\d+)\s*or\s*greater/i);
   const buRequiredValue = buValueMatch ? parseInt(buValueMatch[1], 10) : 0;
   if (!buType || buRequiredValue <= 0) return false;
@@ -289,7 +297,8 @@ function dimBasicUniverseCard(cardData: CatalogCard, ctx: KoDimmingContext): boo
       effectiveStatsForPowerTraining(char, ctx.startingCharacterNames),
       buType,
     );
-    return characterStat >= buRequiredValue;
+    return characterStat >= buRequiredValue
+      || hasNeganCombatAttackAllowance(char.name, buType, buRequiredValue);
   });
 
   return !canUse;
@@ -302,7 +311,7 @@ function dimPowerCard(cardData: CatalogCard, ctx: KoDimmingContext): boolean {
 
   const canUse = ctx.activeCharacters.some((char) => {
     if (
-      hasAlphaIntelligencePowerCardAllowance(
+      hasInherentPowerCardAllowance(
         char.name,
         ctx.startingCharacterNames,
         powerType,

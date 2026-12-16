@@ -72,6 +72,8 @@ Columns: **Rule** | **Rulebook (Learn-to-Play txt)** | **Server** ([`deckValidat
 
 **Starting-team Power-card permissions:** Michonne's printed Combat 7 becomes an effective Combat 8 only when **Rick Grimes** and **Alexandria** are both in the starting deck (including Reserve). The effective grid is used by server legality, Add Cards usability, deck max-stat displays, and Simulate KO. **Alpha and the Whisperers** may use level 6 and 7 Intelligence Power cards when **Walkers: Herd** is in the starting deck (including Reserve); this is a narrow Power-card permission and does not raise Alpha's displayed Intelligence grid or satisfy other Intelligence/Any-Power requirements. Because both cards say "started the game," their conditions remain active if an enabling teammate is later simulated as KO'd.
 
+**Attack and defense permissions:** Negan qualifies for Combat Power, Combat Basic Universe, and Combat Teamwork requirements up to 8 when attacking. Cecil And The G.D.A. can block for himself or a teammate with any Ally Universe card, ignoring its play requirements. Time Traveler can defend with level 7 and 8 Intelligence Power cards. Deck legality and Add Cards use the starting roster. Simulate KO uses the active roster for these three permissions. The permissions leave displayed grids unchanged, and deck restrictions such as bans and One Per Deck still apply.
+
 **Deck card `type` strings:** API/editor rows use hyphens (e.g. `basic-universe`). Server validation normalizes to underscore map keys via `deckCardTypeKeyPrefix` in [`deckValidationService.ts`](../../src/services/deckValidationService.ts) so lookups match catalog rows.
 
 **ERB Rainbow Bridge identity:** ERB Any Character Specials, including ERBP promo/foil

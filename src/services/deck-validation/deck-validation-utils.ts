@@ -1,6 +1,7 @@
 import type { DeckCard } from '../../types';
 import type { DeckValidationContext } from './deck-validation-context';
 import type { CharacterStatRow } from './deck-validation-context';
+import { baseCharacterName, teamHasCharacterNamed } from '../../utils/deckInherentAbilities';
 
 /** API / editor deck rows use hyphenated types; map keys use underscores. */
 export function deckCardTypeKeyPrefix(type: string): string {
@@ -70,30 +71,6 @@ export function statForPowerType(
         default:
             return 0;
     }
-}
-
-function baseCharacterName(name: string): string {
-    return name.split(' (')[0].trim().toLowerCase();
-}
-
-function teamHasCharacterNamed(characterNames: string[], expectedName: string): boolean {
-    const normalizedExpected = expectedName.toLowerCase();
-    return characterNames.some(name => baseCharacterName(name) === normalizedExpected);
-}
-
-/** Alpha may use only level 6 and 7 Intelligence Power cards when Walkers: Herd started on her team. */
-export function hasAlphaIntelligencePowerCardAllowance(
-    characterName: string,
-    startingCharacterNames: string[],
-    powerType: string,
-    value: number
-): boolean {
-    return (
-        baseCharacterName(characterName) === 'alpha and the whisperers' &&
-        teamHasCharacterNamed(startingCharacterNames, 'Walkers: Herd') &&
-        powerType === 'Intelligence' &&
-        (value === 6 || value === 7)
-    );
 }
 
 /** Apply starting-team inherent abilities that change a character's effective grid. */
