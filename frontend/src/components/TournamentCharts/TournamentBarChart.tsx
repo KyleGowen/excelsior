@@ -2,7 +2,9 @@ import {
   Bar,
   BarChart,
   Cell,
+  LabelList,
   ResponsiveContainer,
+  Text,
   Tooltip,
   XAxis,
   YAxis,
@@ -35,10 +37,8 @@ interface TournamentBarChartProps {
   tileVariant?: DashboardTileVariant;
 }
 
-function truncateLabel(name: string, max = 16): string {
-  if (name.length <= max) return name;
-  return `${name.slice(0, Math.max(1, max - 1))}…`;
-}
+const COUNT_BAR_GAP = 6;
+const NAME_COUNT_GAP = 9;
 
 export function TournamentBarChart({
   data,
@@ -68,9 +68,10 @@ export function TournamentBarChart({
       ? Math.max(140, slice.length * 28 + 16)
       : Math.max(200, slice.length * 32 + 24);
 
-  const yAxisWidth = fillContainer ? 88 : compact ? 72 : 96;
+  const nameWidth = fillContainer ? 88 : compact ? 72 : 96;
   const tickFontSize = fillContainer ? 10 : CHART_THEME.axisTickFontSize;
-  const labelMax = fillContainer ? 14 : compact ? 12 : 14;
+  const countDigits = Math.max(1, ...chartData.map(({ count }) => String(count).length));
+  const countGutter = COUNT_BAR_GAP + NAME_COUNT_GAP + countDigits * 7;
 
   return (
     <div
@@ -92,10 +93,26 @@ export function TournamentBarChart({
           <YAxis
             type="category"
             dataKey="name"
-            width={yAxisWidth}
+            width={nameWidth + countGutter}
+            tickMargin={countGutter}
+            tickSize={0}
             interval={0}
-            tick={{ fill: CHART_THEME.axisTick, fontSize: tickFontSize }}
-            tickFormatter={(v: string) => truncateLabel(v, labelMax)}
+            tick={({ x, y, payload }) => (
+              <Text
+                className="tournament-bar-chart__name"
+                x={x}
+                y={y}
+                width={nameWidth - 6}
+                maxLines={2}
+                lineHeight="1.1em"
+                textAnchor="end"
+                verticalAnchor="middle"
+                fill={CHART_THEME.axisTick}
+                style={{ fontSize: `${tickFontSize}px`, fontFamily: 'var(--font-sans)' }}
+              >
+                {String(payload.value)}
+              </Text>
+            )}
             axisLine={false}
             tickLine={false}
           />
@@ -123,6 +140,7 @@ export function TournamentBarChart({
             radius={[0, 4, 4, 0]}
             minPointSize={3}
             maxBarSize={fillContainer ? 18 : undefined}
+            isAnimationActive={false}
             onClick={(barData) => {
               const payload = barData as { payload?: BarChartDatum };
               const row = payload.payload;
@@ -138,6 +156,24 @@ export function TournamentBarChart({
                 className={row.clickable ? 'tournament-bar-chart__cell--clickable' : 'tournament-bar-chart__cell--muted'}
               />
             ))}
+            <LabelList
+              dataKey="count"
+              content={({ value, viewBox }) => {
+                if (typeof value !== 'number' || !viewBox || !('height' in viewBox)) return <></>;
+
+                return (
+                  <text
+                    className="tournament-bar-chart__count"
+                    x={(viewBox.x ?? 0) - COUNT_BAR_GAP}
+                    y={(viewBox.y ?? 0) + (viewBox.height ?? 0) / 2}
+                    textAnchor="end"
+                    dominantBaseline="central"
+                  >
+                    {value}
+                  </text>
+                );
+              }}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

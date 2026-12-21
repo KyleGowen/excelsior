@@ -29,3 +29,16 @@ export const TopDeckExportExpanded: Story = { args: { item: topDeckExportUpdate,
 
 export const TopDeckProfile: Story = { args: { item: topDeckProfileFeature } };
 export const TopDeckProfileExpanded: Story = { args: { item: topDeckProfileFeature, isOpen: true } };
+
+export const PhiladelphiaRecap: Story = {
+  args: {
+    item: {
+      ...item,
+      id: 'a1000001-0000-4000-8000-000000000017',
+      title: 'PAX Unplugged Regional Recap',
+      type: 'update',
+      description: 'See the standings, deck lists, and most-played characters from the Philadelphia Regional.',
+      cardImageUrl: '/src/resources/images/home/pax-unplugged-invincible.png',
+    },
+  },
+};

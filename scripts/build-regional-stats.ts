@@ -5,11 +5,13 @@
  * Usage:
  *   npx ts-node scripts/build-regional-stats.ts [path-to-xlsx]
  *   npx ts-node scripts/build-regional-stats.ts --skip-validation
+ *   npm run build:regional-stats -- --philadelphia '/path/to/Philly Data.xlsx'
  */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import 'dotenv/config';
+import philadelphiaStandings from '../frontend/src/data/tournaments/s1-philadelphia-standings.json';
 import { DataSourceConfig } from '../src/config/DataSourceConfig';
 import {
   aggregateRegionalStats,
@@ -89,6 +91,24 @@ const EVENTS = [
   },
 ] as const;
 
+const PHILADELPHIA = {
+  id: 's1-philadelphia',
+  title: 'Philadelphia Regional',
+  subtitle: 'PAX Unplugged',
+  date: '2026-12-05',
+  seasonLabel: 'PAX Unplugged · Season One Regional #4',
+  railSeasonLabel: 'PAX Unplugged · S1',
+  location: {
+    venueName: 'Pennsylvania Convention Center',
+    city: 'Philadelphia',
+    region: 'PA',
+  },
+};
+
+function readCommittedStats(outputName: string): TournamentEventStats {
+  return JSON.parse(fs.readFileSync(path.join(OUTPUT_DIR, outputName), 'utf8')) as TournamentEventStats;
+}
+
 function collectReferencedNames(stats: TournamentEventStats): Map<string, string> {
   const names = new Map<string, string>();
   const add = (name: string, catalogType: string) => {
@@ -114,7 +134,7 @@ function collectReferencedNames(stats: TournamentEventStats): Map<string, string
   }
   for (const deck of stats.deckRows) {
     for (const character of [deck.frontLine1, deck.frontLine2, deck.frontLine3, deck.reserve]) {
-      add(character, 'characters');
+      if (character !== 'Unreported') add(character, 'characters');
     }
     if (deck.homebase !== 'Unreported') add(deck.homebase, 'locations');
     if (deck.cataclysm && deck.cataclysm !== 'Unreported' && deck.cataclysm !== 'None') {
@@ -177,21 +197,27 @@ async function validateAgainstCatalog(events: TournamentEventStats[]): Promise<v
 async function main(): Promise<void> {
   const args = process.argv.slice(2).filter((a) => a !== '--skip-validation');
   const skipValidation = process.argv.includes('--skip-validation');
-  const xlsxPath = path.resolve(args[0] ?? DEFAULT_XLSX);
+  const isPhiladelphiaImport = args[0] === '--philadelphia';
+  if (isPhiladelphiaImport && (!args[1] || !fs.existsSync(LEGACY_XLSX))) {
+    throw new Error('Philadelphia import needs the workbook path and the Season Zero workbook for newcomer comparisons.');
+  }
+  const xlsxPath = path.resolve((isPhiladelphiaImport ? args[1] : args[0]) ?? DEFAULT_XLSX);
 
   if (!fs.existsSync(xlsxPath)) {
     console.error(`Excel file not found: ${xlsxPath}`);
     process.exit(1);
   }
 
-  const rows = readXlsxSheetRows(xlsxPath, '2026 Decks');
+  const rows = readXlsxSheetRows(xlsxPath, isPhiladelphiaImport ? 'Sheet1' : '2026 Decks');
   const priorEventDecks = fs.existsSync(LEGACY_XLSX)
     ? PRIOR_SHEETS.map((sheetName) => parseS0SheetRows(readXlsxSheetRows(LEGACY_XLSX, sheetName)))
     : [];
-  const seasonEvents = EVENTS.map((event) => parse2026DeckSectionRows(rows, event.sectionName));
+  const seasonEvents = EVENTS.map((event) => isPhiladelphiaImport
+    ? readCommittedStats(event.outputName).deckRows
+    : parse2026DeckSectionRows(rows, event.sectionName));
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  const generatedEvents = EVENTS.map((event, index) => {
+  const generatedEvents: { outputName: string; stats: TournamentEventStats }[] = isPhiladelphiaImport ? [] : EVENTS.map((event, index) => {
     const decks = seasonEvents[index];
     const winner = decks.find((deck) => deck.rank === 1);
     const stats = aggregateRegionalStats({
@@ -204,8 +230,26 @@ async function main(): Promise<void> {
       priorEventDecks: [...priorEventDecks, ...seasonEvents.slice(0, index)],
     });
 
-    return { event, decks, stats };
+    return { outputName: event.outputName, stats };
   });
+
+  const philadelphiaOutput = `${PHILADELPHIA.id}.json`;
+  if (isPhiladelphiaImport) {
+    const decks = parse2026DeckSectionRows(rows, 'Philadelphia');
+    if (decks.length !== philadelphiaStandings.rows.length
+      || decks.some((deck, index) => deck.rank !== philadelphiaStandings.rows[index].rank)) {
+      throw new Error('Philadelphia workbook ranks must match the TopDeck standings.');
+    }
+    const stats = aggregateRegionalStats({
+      meta: { ...PHILADELPHIA, playerCount: decks.length, winnerName: decks[0].player },
+      decks,
+      priorEventDecks: [...priorEventDecks, ...seasonEvents],
+    });
+    generatedEvents.push({ outputName: philadelphiaOutput, stats });
+    seasonEvents.push(stats.deckRows);
+  } else {
+    seasonEvents.push(readCommittedStats(philadelphiaOutput).deckRows);
+  }
 
   if (!skipValidation) {
     try {
@@ -215,13 +259,13 @@ async function main(): Promise<void> {
     }
   }
 
-  for (const { event, decks, stats } of generatedEvents) {
-    const outputPath = path.join(OUTPUT_DIR, event.outputName);
+  for (const { outputName, stats } of generatedEvents) {
+    const outputPath = path.join(OUTPUT_DIR, outputName);
     fs.writeFileSync(outputPath, `${JSON.stringify(stats, null, 2)}\n`, 'utf8');
-    console.log(`Wrote ${outputPath} (${decks.length} decks)`);
+    console.log(`Wrote ${outputPath} (${stats.deckRows.length} deck rows)`);
   }
 
-  const seasonPerformance = aggregateSeasonCharacterPerformance(seasonEvents, '2026-09-06');
+  const seasonPerformance = aggregateSeasonCharacterPerformance(seasonEvents, PHILADELPHIA.date);
   const seasonOutputPath = path.join(OUTPUT_DIR, 's1-2026-character-performance.json');
   fs.writeFileSync(seasonOutputPath, `${JSON.stringify(seasonPerformance, null, 2)}\n`, 'utf8');
   console.log(`Wrote ${seasonOutputPath} (${seasonPerformance.characters.length} characters)`);

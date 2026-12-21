@@ -1,0 +1,1127 @@
+{
+  "meta": {
+    "id": "s1-philadelphia",
+    "title": "Philadelphia Regional",
+    "subtitle": "PAX Unplugged",
+    "date": "2026-12-05",
+    "seasonLabel": "PAX Unplugged · Season One Regional #4",
+    "railSeasonLabel": "PAX Unplugged · S1",
+    "location": {
+      "venueName": "Pennsylvania Convention Center",
+      "city": "Philadelphia",
+      "region": "PA"
+    },
+    "playerCount": 34,
+    "winnerName": "Andrew Taylor"
+  },
+  "characterAppearances": [
+    {
+      "name": "The Flaxans",
+      "count": 10,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Wicked Witch",
+      "count": 7,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Jane Porter",
+      "count": 6,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Billy the Kid",
+      "count": 5,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Cecil And The G.D.A.",
+      "count": 5,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Dr. Watson",
+      "count": 5,
+      "catalogType": "characters"
+    },
+    {
+      "name": "The Mummy",
+      "count": 5,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Omni-Man",
+      "count": 5,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Glenn",
+      "count": 4,
+      "catalogType": "characters"
+    },
+    {
+      "name": "The Governor & Woodbury",
+      "count": 4,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Immortal",
+      "count": 4,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Sherlock Holmes",
+      "count": 4,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Walkers: Herd",
+      "count": 4,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Cthulhu",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Invincible",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Joan of Arc",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Korak",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Leonidas",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Mina Harker",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Morgan le Fay",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Sun Wukong",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Angry Mob (Middle Ages)",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Battle Beast",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Black Samson",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Doc Seismic",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Ezekiel",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "The Hilltop",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "John Carter of Mars",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "King Arthur",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Mr. Hyde",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Poseidon",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Professor Moriarty",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Spencer Dales",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Tarzan",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Alpha and the Whisperers",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Angry Mob (Modern Age)",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Angstrom Levy",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Anubis",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Atom Eve",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Carson of Venus",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Count of Monte Cristo",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Dejah Thoris",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Headless Horseman",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Maggie",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Mauler Twins",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Merlin",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Ra",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Victory Harben",
+      "count": 1,
+      "catalogType": "characters"
+    }
+  ],
+  "top8CharacterAppearances": [
+    {
+      "name": "The Flaxans",
+      "count": 4,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Jane Porter",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Cecil And The G.D.A.",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Korak",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "The Mummy",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Omni-Man",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Sun Wukong",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Wicked Witch",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Billy the Kid",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Black Samson",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Carson of Venus",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Doc Seismic",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Dr. Watson",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Glenn",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "The Governor & Woodbury",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Immortal",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Invincible",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Joan of Arc",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Leonidas",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Mina Harker",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Walkers: Herd",
+      "count": 1,
+      "catalogType": "characters"
+    }
+  ],
+  "mostPlaysWithoutTop8": {
+    "name": "Sherlock Holmes",
+    "catalogType": "characters",
+    "totalPlays": 4,
+    "top8Plays": 0,
+    "label": "Most plays w/o Top 8",
+    "detail": "4"
+  },
+  "highestTop8Rate": {
+    "name": "Korak",
+    "catalogType": "characters",
+    "totalPlays": 3,
+    "top8Plays": 2,
+    "label": "Highest Top 8 %",
+    "detail": "2 of 3 (66.7%)"
+  },
+  "newWinningCharacters": [
+    {
+      "name": "Invincible",
+      "count": 1,
+      "catalogType": "characters"
+    }
+  ],
+  "newTop8Characters": [
+    {
+      "name": "Cecil And The G.D.A.",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Invincible",
+      "count": 1,
+      "catalogType": "characters"
+    }
+  ],
+  "topReserves": [
+    {
+      "name": "Cecil And The G.D.A.",
+      "count": 5,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Billy the Kid",
+      "count": 4,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Dr. Watson",
+      "count": 4,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Cthulhu",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Glenn",
+      "count": 3,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Black Samson",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Ezekiel",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Jane Porter",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Morgan le Fay",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Mr. Hyde",
+      "count": 2,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Carson of Venus",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "The Governor & Woodbury",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Maggie",
+      "count": 1,
+      "catalogType": "characters"
+    },
+    {
+      "name": "Victory Harben",
+      "count": 1,
+      "catalogType": "characters"
+    }
+  ],
+  "topHomebases": [
+    {
+      "name": "The Round Table",
+      "count": 12,
+      "catalogType": "locations",
+      "top8": 5,
+      "top3": 3,
+      "wins": 1
+    },
+    {
+      "name": "The Commonwealth",
+      "count": 7,
+      "catalogType": "locations",
+      "top8": 1,
+      "top3": 0,
+      "wins": 0
+    },
+    {
+      "name": "221-B Baker St.",
+      "count": 6,
+      "catalogType": "locations",
+      "top8": 1,
+      "top3": 0,
+      "wins": 0
+    },
+    {
+      "name": "Asclepieion",
+      "count": 3,
+      "catalogType": "locations",
+      "top8": 1,
+      "top3": 0,
+      "wins": 0
+    },
+    {
+      "name": "Streets Of Chicago",
+      "count": 2,
+      "catalogType": "locations",
+      "top8": 0,
+      "top3": 0,
+      "wins": 0
+    },
+    {
+      "name": "Barsoom",
+      "count": 1,
+      "catalogType": "locations",
+      "top8": 0,
+      "top3": 0,
+      "wins": 0
+    },
+    {
+      "name": "Dracula's Armory",
+      "count": 1,
+      "catalogType": "locations",
+      "top8": 0,
+      "top3": 0,
+      "wins": 0
+    },
+    {
+      "name": "Spartan Training Ground",
+      "count": 1,
+      "catalogType": "locations",
+      "top8": 0,
+      "top3": 0,
+      "wins": 0
+    }
+  ],
+  "topBattlegrounds": [
+    {
+      "name": "GDA",
+      "count": 24
+    },
+    {
+      "name": "ERB",
+      "count": 7
+    },
+    {
+      "name": "Unreported",
+      "count": 3
+    }
+  ],
+  "topCataclysms": [
+    {
+      "name": "Green Ghost",
+      "count": 15,
+      "catalogType": "special-cards"
+    },
+    {
+      "name": "Fairy Protection",
+      "count": 5,
+      "catalogType": "special-cards"
+    },
+    {
+      "name": "War Woman",
+      "count": 4,
+      "catalogType": "special-cards"
+    },
+    {
+      "name": "Heimdell",
+      "count": 1,
+      "catalogType": "special-cards"
+    },
+    {
+      "name": "Red Rush",
+      "count": 1,
+      "catalogType": "special-cards"
+    }
+  ],
+  "cataclysmReportedCount": 26,
+  "deckRows": [
+    {
+      "rank": 1,
+      "player": "Andrew Taylor",
+      "wins": 9,
+      "losses": 1,
+      "frontLine1": "Invincible",
+      "frontLine2": "Mina Harker",
+      "frontLine3": "The Flaxans",
+      "reserve": "Black Samson",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "King of the Jungle",
+      "cardCount": 59,
+      "event": "The Lost City of Opar"
+    },
+    {
+      "rank": 2,
+      "player": "Noor El-barrad",
+      "wins": 8,
+      "losses": 2,
+      "frontLine1": "Leonidas",
+      "frontLine2": "The Flaxans",
+      "frontLine3": "Korak",
+      "reserve": "Jane Porter",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 3,
+      "player": "Theo Hatziliadis",
+      "wins": 7,
+      "losses": 2,
+      "frontLine1": "Immortal",
+      "frontLine2": "Omni-Man",
+      "frontLine3": "Korak",
+      "reserve": "Jane Porter",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Red Rush",
+      "mission": "Who Killed the Guardians of the Globe?",
+      "cardCount": 53,
+      "event": "None"
+    },
+    {
+      "rank": 4,
+      "player": "Derek Bertand",
+      "wins": 6,
+      "losses": 3,
+      "frontLine1": "Omni-Man",
+      "frontLine2": "Walkers: Herd",
+      "frontLine3": "The Mummy",
+      "reserve": "Glenn",
+      "homebase": "The Commonwealth",
+      "battleground": "GDA",
+      "cataclysm": "Unreported",
+      "mission": "N/A",
+      "cardCount": 55,
+      "event": "None"
+    },
+    {
+      "rank": 5,
+      "player": "Nick Spivak",
+      "wins": 5,
+      "losses": 4,
+      "frontLine1": "Sun Wukong",
+      "frontLine2": "Wicked Witch",
+      "frontLine3": "The Mummy",
+      "reserve": "Billy the Kid",
+      "homebase": "Asclepieion",
+      "battleground": "ERB",
+      "cataclysm": "Fairy Protection",
+      "mission": "Warlord of Mars",
+      "cardCount": null,
+      "event": "Giant Man of Mars, Chamber of Reptiles"
+    },
+    {
+      "rank": 6,
+      "player": "Rick Sauceda",
+      "wins": 5,
+      "losses": 3,
+      "frontLine1": "Dr. Watson",
+      "frontLine2": "Sun Wukong",
+      "frontLine3": "Wicked Witch",
+      "reserve": "Carson of Venus",
+      "homebase": "221-B Baker St.",
+      "battleground": "ERB",
+      "cataclysm": "Heimdall",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 7,
+      "player": "John Lolli",
+      "wins": 5,
+      "losses": 3,
+      "frontLine1": "The Flaxans",
+      "frontLine2": "Doc Seismic",
+      "frontLine3": "The Governor & Woodbury",
+      "reserve": "Cecil And The G.D.A.",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 8,
+      "player": "Dalton Vodegel",
+      "wins": 5,
+      "losses": 3,
+      "frontLine1": "The Flaxans",
+      "frontLine2": "Joan of Arc",
+      "frontLine3": "Jane Porter",
+      "reserve": "Cecil And The G.D.A.",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "Warlord of Mars",
+      "cardCount": 56,
+      "event": "Giant Man of Mars"
+    },
+    {
+      "rank": 9,
+      "player": "Sean Fleischman",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "Headless Horseman",
+      "frontLine2": "Mina Harker",
+      "frontLine3": "Wicked Witch",
+      "reserve": "Billy the Kid",
+      "homebase": "Dracula's Armory",
+      "battleground": "GDA",
+      "cataclysm": "Unreported",
+      "mission": "Unreported",
+      "cardCount": null,
+      "event": "Unreported"
+    },
+    {
+      "rank": 10,
+      "player": "Sword4hire",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "The Flaxans",
+      "frontLine2": "Spencer Dales",
+      "frontLine3": "The Governor & Woodbury",
+      "reserve": "Cecil And The G.D.A.",
+      "homebase": "Asclepieion",
+      "battleground": "GDA",
+      "cataclysm": "War Woman",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 11,
+      "player": "Laurence Ross",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "Poseidon",
+      "frontLine2": "Jane Porter",
+      "frontLine3": "Wicked Witch",
+      "reserve": "Cthulhu",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Unreported",
+      "mission": "Warlord of Mars",
+      "cardCount": 56,
+      "event": "Giant Man of Mars"
+    },
+    {
+      "rank": 12,
+      "player": "Marcel Lejot",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "The Flaxans",
+      "frontLine2": "Sherlock Holmes",
+      "frontLine3": "Count of Monte Cristo",
+      "reserve": "Dr. Watson",
+      "homebase": "221-B Baker St.",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "N/A",
+      "cardCount": 52,
+      "event": "None"
+    },
+    {
+      "rank": 13,
+      "player": "Patrick O'Neill",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "Atom Eve",
+      "frontLine2": "Joan of Arc",
+      "frontLine3": "Jane Porter",
+      "reserve": "Victory Harben",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 14,
+      "player": "Shawn Hopkins",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "Dejah Thoris",
+      "frontLine2": "John Carter of Mars",
+      "frontLine3": "Omni-Man",
+      "reserve": "Mr. Hyde",
+      "homebase": "Barsoom",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 15,
+      "player": "Wade Slack",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "Leonidas",
+      "frontLine2": "Korak",
+      "frontLine3": "Tarzan",
+      "reserve": "Billy the Kid",
+      "homebase": "Spartan Training Ground",
+      "battleground": "GDA",
+      "cataclysm": "War Woman",
+      "mission": "All Out War",
+      "cardCount": 56,
+      "event": "Is That a Bite?"
+    },
+    {
+      "rank": 16,
+      "player": "Ray Bordier",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "The Flaxans",
+      "frontLine2": "Doc Seismic",
+      "frontLine3": "The Governor & Woodbury",
+      "reserve": "Cecil And The G.D.A.",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 17,
+      "player": "Jessica Simms",
+      "wins": 4,
+      "losses": 3,
+      "frontLine1": "Joan of Arc",
+      "frontLine2": "Mina Harker",
+      "frontLine3": "Wicked Witch",
+      "reserve": "Morgan le Fay",
+      "homebase": "Asclepieion",
+      "battleground": "ERB",
+      "cataclysm": "Fairy Protection",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 18,
+      "player": "Joseph Young",
+      "wins": 3,
+      "losses": 4,
+      "frontLine1": "Poseidon",
+      "frontLine2": "Walkers: Herd",
+      "frontLine3": "Angry Mob (Middle Ages)",
+      "reserve": "Cthulhu",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "War Woman",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 19,
+      "player": "Amy Hopkins",
+      "wins": 3,
+      "losses": 4,
+      "frontLine1": "Battle Beast",
+      "frontLine2": "The Mummy",
+      "frontLine3": "Anubis",
+      "reserve": "Mr. Hyde",
+      "homebase": "The Commonwealth",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "King of the Jungle",
+      "cardCount": 56,
+      "event": "The Lost City of Opar"
+    },
+    {
+      "rank": 20,
+      "player": "Brett Cox",
+      "wins": 3,
+      "losses": 4,
+      "frontLine1": "Tarzan",
+      "frontLine2": "Battle Beast",
+      "frontLine3": "The Hilltop",
+      "reserve": "Billy the Kid",
+      "homebase": "The Commonwealth",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "Who Killed the Guardians of the Globe?",
+      "cardCount": 59,
+      "event": "None"
+    },
+    {
+      "rank": 21,
+      "player": "Chris Rice",
+      "wins": 3,
+      "losses": 4,
+      "frontLine1": "Mauler Twins",
+      "frontLine2": "Immortal",
+      "frontLine3": "Walkers: Herd",
+      "reserve": "Ezekiel",
+      "homebase": "Streets Of Chicago",
+      "battleground": "GDA",
+      "cataclysm": "War Woman",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 22,
+      "player": "Kyle Rice",
+      "wins": 3,
+      "losses": 4,
+      "frontLine1": "Professor Moriarty",
+      "frontLine2": "Sherlock Holmes",
+      "frontLine3": "Morgan le Fay",
+      "reserve": "Ezekiel",
+      "homebase": "221-B Baker St.",
+      "battleground": "ERB",
+      "cataclysm": "Fairy Protection",
+      "mission": "N/A",
+      "cardCount": 52,
+      "event": "None"
+    },
+    {
+      "rank": 23,
+      "player": "Ross Ross",
+      "wins": 3,
+      "losses": 4,
+      "frontLine1": "Immortal",
+      "frontLine2": "Leonidas",
+      "frontLine3": "Billy the Kid",
+      "reserve": "Black Samson",
+      "homebase": "The Round Table",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "Who Killed the Guardians of the Globe?",
+      "cardCount": 59,
+      "event": "The World Mourns"
+    },
+    {
+      "rank": 24,
+      "player": "Geezguys",
+      "wins": 2,
+      "losses": 4,
+      "frontLine1": "Wicked Witch",
+      "frontLine2": "Merlin",
+      "frontLine3": "King Arthur",
+      "reserve": "Dr. Watson",
+      "homebase": "221-B Baker St.",
+      "battleground": "ERB",
+      "cataclysm": "Fairy Protection",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 25,
+      "player": "Tyler Bertand",
+      "wins": 2,
+      "losses": 4,
+      "frontLine1": "Sun Wukong",
+      "frontLine2": "Invincible",
+      "frontLine3": "John Carter of Mars",
+      "reserve": "The Governor & Woodbury",
+      "homebase": "The Commonwealth",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "Warlord of Mars",
+      "cardCount": 56,
+      "event": "Giant Man of Mars, Chamber of Reptiles"
+    },
+    {
+      "rank": 26,
+      "player": "Noah Hudson",
+      "wins": 2,
+      "losses": 4,
+      "frontLine1": "Angry Mob (Modern Age)",
+      "frontLine2": "Sherlock Holmes",
+      "frontLine3": "The Flaxans",
+      "reserve": "Dr. Watson",
+      "homebase": "221-B Baker St.",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 27,
+      "player": "Jaylen Langdon Major",
+      "wins": 2,
+      "losses": 4,
+      "frontLine1": "Wicked Witch",
+      "frontLine2": "The Flaxans",
+      "frontLine3": "King Arthur",
+      "reserve": "Dr. Watson",
+      "homebase": "221-B Baker St.",
+      "battleground": "ERB",
+      "cataclysm": "Fairy Protection",
+      "mission": "N/A",
+      "cardCount": 56,
+      "event": "None"
+    },
+    {
+      "rank": 28,
+      "player": "Jessie Bartolome",
+      "wins": 2,
+      "losses": 6,
+      "frontLine1": "Jane Porter",
+      "frontLine2": "Sherlock Holmes",
+      "frontLine3": "Professor Moriarty",
+      "reserve": "Cecil And The G.D.A.",
+      "homebase": "Streets Of Chicago",
+      "battleground": "GDA",
+      "cataclysm": "Unreported",
+      "mission": "N/A",
+      "cardCount": 51,
+      "event": "None"
+    },
+    {
+      "rank": 29,
+      "player": "Jonnygudtimes",
+      "wins": 2,
+      "losses": 5,
+      "frontLine1": "Omni-Man",
+      "frontLine2": "Immortal",
+      "frontLine3": "Glenn",
+      "reserve": "Maggie",
+      "homebase": "The Commonwealth",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "Warlord of Mars",
+      "cardCount": 57,
+      "event": "Giant Man of Mars"
+    },
+    {
+      "rank": 30,
+      "player": "opshine59",
+      "wins": 2,
+      "losses": 5,
+      "frontLine1": "Unreported",
+      "frontLine2": "Unreported",
+      "frontLine3": "Unreported",
+      "reserve": "Unreported",
+      "homebase": "Unreported",
+      "battleground": "Unreported",
+      "cataclysm": "Unreported",
+      "mission": "Unreported",
+      "cardCount": null,
+      "event": "Unreported"
+    },
+    {
+      "rank": 31,
+      "player": "Bridget Ross",
+      "wins": 2,
+      "losses": 4,
+      "frontLine1": "The Flaxans",
+      "frontLine2": "Angstrom Levy",
+      "frontLine3": "The Hilltop",
+      "reserve": "Glenn",
+      "homebase": "The Commonwealth",
+      "battleground": "Unreported",
+      "cataclysm": "Unreported",
+      "mission": "Who Killed the Guardians of the Globe?",
+      "cardCount": null,
+      "event": "Unreported"
+    },
+    {
+      "rank": 32,
+      "player": "Yusef Lai",
+      "wins": 1,
+      "losses": 4,
+      "frontLine1": "Angry Mob (Middle Ages)",
+      "frontLine2": "Alpha and the Whisperers",
+      "frontLine3": "Walkers: Herd",
+      "reserve": "Cthulhu",
+      "homebase": "The Round Table",
+      "battleground": "Unreported",
+      "cataclysm": "Unreported",
+      "mission": "Unreported",
+      "cardCount": null,
+      "event": "Unreported"
+    },
+    {
+      "rank": 33,
+      "player": "Tyler Young",
+      "wins": 1,
+      "losses": 4,
+      "frontLine1": "Spencer Dales",
+      "frontLine2": "Ra",
+      "frontLine3": "The Mummy",
+      "reserve": "Morgan le Fay",
+      "homebase": "The Commonwealth",
+      "battleground": "GDA",
+      "cataclysm": "Green Ghost",
+      "mission": "Warlord of Mars",
+      "cardCount": 61,
+      "event": "Giant Man of Mars"
+    },
+    {
+      "rank": 34,
+      "player": "Gary",
+      "wins": 0,
+      "losses": 5,
+      "frontLine1": "Omni-Man",
+      "frontLine2": "Invincible",
+      "frontLine3": "The Mummy",
+      "reserve": "Glenn",
+      "homebase": "The Round Table",
+      "battleground": "ERB",
+      "cataclysm": "Unreported",
+      "mission": "Who Killed the Guardians of the Globe?",
+      "cardCount": 58,
+      "event": "Unreported"
+    }
+  ]
+}

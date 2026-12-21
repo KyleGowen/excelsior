@@ -81,6 +81,7 @@ export interface TournamentEventMeta {
   playerCount: number;
   winnerName: string;
   seasonLabel: string;
+  railSeasonLabel?: string;
   location?: TournamentEventLocation;
 }
 

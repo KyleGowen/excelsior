@@ -11,6 +11,7 @@ import type { CatalogCard } from '../../lib/api/types';
 import type { CountEntry } from '../../lib/tournaments/types';
 import { CardImage } from '../CardImage';
 import { DashboardTile, type DashboardTileVariant } from '../dashboard';
+import { TournamentHighlightTile } from './TournamentHighlightTile';
 import './TournamentCharts.css';
 import { getTournamentCharacterMosaicColumns } from './tournamentCharacterMosaic';
 
@@ -239,13 +240,30 @@ export function TournamentCharacterRosterTile({
     [entries, resolveCard],
   );
 
+  const [single] = items;
+  if (items.length === 1) {
+    return (
+      <TournamentHighlightTile
+        variant={variant}
+        label={title}
+        eventSubtitle={eventSubtitle}
+        detail="1 newcomer"
+        cardName={single.entry.name}
+        showCardName={false}
+        card={single.card}
+        catalogType={single.entry.catalogType}
+        onClick={isClickable(single.entry) ? () => onEntryClick(single.entry) : undefined}
+      />
+    );
+  }
+
   return (
     <DashboardTile
       variant={variant}
       layout="chart"
       title={title}
       eventSubtitle={eventSubtitle}
-      subtitle={`${entries.length} newcomer${entries.length === 1 ? '' : 's'}`}
+      subtitle={`${entries.length} newcomers`}
       className="stats-chart-tile tournament-character-roster"
     >
       {mode === 'cycle' ? (

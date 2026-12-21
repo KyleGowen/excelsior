@@ -3,26 +3,26 @@ import { Separator } from '@/components/ui/separator';
 import { IconTrophy } from '../../components/icons';
 import { useScrollToTopOnMount } from '../../lib/layout/useScrollToTopOnMount';
 import {
-  FEATURED_TOURNAMENT_ID,
   getTournamentPost,
   TOURNAMENT_POSTS,
+  type TournamentPostDefinition,
 } from '../../lib/tournaments/regionalTournaments';
 import { TournamentStatsRail } from './TournamentStatsRail';
 import {
   SeasonCharacterPerformanceTable,
   TournamentDeckLineups,
   seasonPerformance,
+  seasonThroughLabel,
 } from './TournamentDataTables';
 import './TournamentStatsRail.css';
 
 type TournamentDataView = 'event' | 'season';
 
-export default function RegionalsPage() {
+export default function RegionalsPage({ posts = TOURNAMENT_POSTS }: { posts?: TournamentPostDefinition[] }) {
   useScrollToTopOnMount();
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedPost = getTournamentPost(
-    searchParams.get('event') ?? FEATURED_TOURNAMENT_ID,
-  );
+  const selectedPost = getTournamentPost(searchParams.get('event'), posts);
+  const standingsSourceUrl = selectedPost.events[0]?.swissStandings?.sourceUrl;
   const selectedView: TournamentDataView = searchParams.get('view') === 'season'
     ? 'season'
     : 'event';
@@ -62,7 +62,7 @@ export default function RegionalsPage() {
                   value={selectedPost.id}
                   onChange={(event) => selectPost(event.target.value)}
                 >
-                  {TOURNAMENT_POSTS.map((post) => (
+                  {posts.map((post) => (
                     <option key={post.id} value={post.id}>
                       {post.selectorLabel}
                     </option>
@@ -74,19 +74,26 @@ export default function RegionalsPage() {
           <p className="regionals-page__subtitle">
             {selectedView === 'event'
               ? selectedPost.subtitle
-              : `Season One through Seattle · ${seasonPerformance.meta.deckCount} decks across ${seasonPerformance.meta.eventCount} events`}
+              : `${seasonThroughLabel} · ${seasonPerformance.meta.deckCount} entries across ${seasonPerformance.meta.eventCount} events`}
           </p>
-          <p className="regionals-page__credit">
-            2026 tournament data compiled by{' '}
-            <a
-              href="https://discord.com/users/443222543512633365"
-              target="_blank"
-              rel="noreferrer"
-              title="Open Traveling Goof on Discord"
-            >
-              Traveling Goof on Discord
-            </a>
-          </p>
+          {selectedView === 'event' && standingsSourceUrl ? (
+            <div className="regionals-page__credit regionals-page__event-links">
+              <a href="#tournament-lineups-title">Standings & lineups ↓</a>
+              <a href={standingsSourceUrl} target="_blank" rel="noreferrer">TopDeck bracket & decklists ↗</a>
+            </div>
+          ) : (
+            <p className="regionals-page__credit">
+              Historical tournament data compiled by{' '}
+              <a
+                href="https://discord.com/users/443222543512633365"
+                target="_blank"
+                rel="noreferrer"
+                title="Open Traveling Goof on Discord"
+              >
+                Traveling Goof on Discord
+              </a>
+            </p>
+          )}
         </header>
         <div className="regionals-page__tabs" role="tablist" aria-label="Tournament data views">
           <button
@@ -120,7 +127,7 @@ export default function RegionalsPage() {
             aria-labelledby="tournament-event-tab"
             className="regionals-page__tab-panel"
           >
-            <TournamentStatsRail expanded tournamentId={selectedPost.id} />
+            <TournamentStatsRail expanded post={selectedPost} />
             <div className="tournament-data">
               <TournamentDeckLineups post={selectedPost} />
             </div>

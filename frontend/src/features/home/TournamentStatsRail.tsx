@@ -19,9 +19,9 @@ import {
 } from '../../lib/tournaments/columbusDashboardLayout';
 import {
   buildRegionalEventPath,
-  FEATURED_TOURNAMENT_ID,
   getTournamentPost,
   type RegionalTournamentDefinition,
+  type TournamentPostDefinition,
 } from '../../lib/tournaments/regionalTournaments';
 import { combineTournamentStats } from '../../lib/tournaments/combineTournamentStats';
 import { resolveTournamentCard, isTournamentCardClickable } from '../../lib/tournaments/resolveTournamentCard';
@@ -33,12 +33,15 @@ const HOME_TILE_ORDER: ColumbusDashboardTileId[] = COLUMBUS_TILE_ORDER;
 interface TournamentStatsRailProps {
   /** When true, show full event dashboards on the 12-column grid. */
   expanded?: boolean;
-  /** Tournament post ID. Home defaults to the combined Seattle Weekend post. */
-  tournamentId?: string;
+  /** Home defaults to the featured tournament post. */
+  post?: TournamentPostDefinition;
 }
 
 function getHiddenTileIds(tournament: RegionalTournamentDefinition): ColumbusDashboardTileId[] {
-  return tournament.unavailableStats ?? [];
+  const hidden: ColumbusDashboardTileId[] = [...(tournament.unavailableStats ?? [])];
+  if (!tournament.swissStandings?.rows.length) hidden.push('results');
+  if (!tournament.stats.topReserves.length) hidden.push('topReservist');
+  return hidden;
 }
 
 function getSeattleTilePrefix(tournament: RegionalTournamentDefinition): string | undefined {
@@ -49,9 +52,8 @@ function getSeattleTilePrefix(tournament: RegionalTournamentDefinition): string 
 
 export function TournamentStatsRail({
   expanded = false,
-  tournamentId = FEATURED_TOURNAMENT_ID,
+  post = getTournamentPost(undefined),
 }: TournamentStatsRailProps) {
-  const post = getTournamentPost(tournamentId);
   const { cards: allCards } = useAllCatalogCards();
   const tournamentQuery = useQuery({
     queryKey: ['decks', 'tournament'],
@@ -154,6 +156,10 @@ export function TournamentStatsRail({
     const renderSpotlight = (spot: SpotlightEntry | null, key: string) => {
       if (!spot) return null;
       const hit = resolveTournamentCard(allCards, spot.name, spot.catalogType, { foilLookup });
+      const isConversion = key === 'highestTop8Rate';
+      const detail = isConversion
+        ? `${spot.top8Plays} of ${spot.totalPlays} ${spot.name} decks made Top 8 (${(spot.top8Plays / spot.totalPlays * 100).toFixed(1)}%)`
+        : spot.detail;
       const placement = expanded
         ? getPlacementForTile(key as typeof COLUMBUS_TILE_ORDER[number])
         : null;
@@ -162,10 +168,11 @@ export function TournamentStatsRail({
         <TournamentHighlightTile
           key={`${tournament.id}-${key}`}
           variant={placement?.tileVariant ?? 'rail'}
-          label={spot.label}
+          label={isConversion ? 'Highest Top 8 Conversion' : spot.label}
           eventSubtitle={eventSubtitle}
-          detail={spot.detail}
+          detail={detail}
           cardName={spot.name}
+          showCardName={!isConversion}
           card={hit?.card ?? null}
           catalogType={spot.catalogType}
           onClick={hit ? () => openEntry(spot) : undefined}
@@ -187,6 +194,7 @@ export function TournamentStatsRail({
       deckReturnTo: expanded ? buildRegionalEventPath(post.id) : undefined,
       eventSubtitle,
       showWinnerWithPodium: expanded,
+      swissStandings: tournament.swissStandings,
     };
   };
 

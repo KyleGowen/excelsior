@@ -135,7 +135,7 @@ export function TournamentPieChart({
     name: entry.name,
     count: entry.count,
     catalogType: entry.catalogType,
-    clickable: isClickable ? isClickable(entry) : true,
+    clickable: Boolean(onSegmentClick) && (isClickable?.(entry) ?? true),
   }));
 
   const outerRadius = portionLabels && fillContainer
@@ -202,7 +202,7 @@ export function TournamentPieChart({
               <Cell
                 key={row.name}
                 fill={barColorAt(i)}
-                className={row.clickable ? 'tournament-pie-chart__cell--clickable' : 'tournament-pie-chart__cell--muted'}
+                className={row.clickable ? 'tournament-pie-chart__cell--clickable' : undefined}
               />
             ))}
           </Pie>

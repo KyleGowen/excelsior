@@ -9,21 +9,24 @@ import {
 import { combineTournamentStats } from '../../../../frontend/src/lib/tournaments/combineTournamentStats';
 
 describe('regionalTournaments', () => {
-  it('features one Seattle Weekend post while retaining distinct event datasets', () => {
-    expect(FEATURED_TOURNAMENT_ID).toBe('s1-seattle-weekend');
-    expect(getRegionalTournament(undefined).stats.meta.title).toBe('Seattle NAOL');
+  it('features Philadelphia while retaining the Seattle Weekend post and its distinct events', () => {
+    expect(FEATURED_TOURNAMENT_ID).toBe('s1-philadelphia');
+    expect(getRegionalTournament(undefined).stats.meta.title).toBe('Philadelphia Regional');
     expect(REGIONAL_TOURNAMENTS.map((event) => event.id)).toEqual([
+      's1-philadelphia',
       's1-seattle-regional',
       's1-seattle-naol',
       's1-niagara',
       's1-columbus',
     ]);
     expect(TOURNAMENT_POSTS.map((post) => post.id)).toEqual([
+      's1-philadelphia',
       's1-seattle-weekend',
       's1-niagara',
       's1-columbus',
     ]);
-    expect(getTournamentPost(undefined).events.map((event) => event.id)).toEqual([
+    expect(getTournamentPost(undefined).id).toBe('s1-philadelphia');
+    expect(getTournamentPost('s1-seattle-weekend').events.map((event) => event.id)).toEqual([
       's1-seattle-regional',
       's1-seattle-naol',
     ]);
@@ -31,9 +34,39 @@ describe('regionalTournaments', () => {
 
   it('builds a shareable event URL and falls back to the featured tournament', () => {
     expect(buildRegionalEventPath('s1-columbus')).toBe('/home/regionals?event=s1-columbus');
-    expect(getRegionalTournament('unknown').id).toBe('s1-seattle-naol');
+    expect(getRegionalTournament('unknown').id).toBe('s1-philadelphia');
     expect(getTournamentPost('s1-seattle-naol').id).toBe('s1-seattle-weekend');
     expect(getTournamentPost('s1-seattle-regional').id).toBe('s1-seattle-weekend');
+  });
+
+  it('pairs Philadelphia Swiss points with workbook ranks and keeps unreported cards out of counts', () => {
+    const { stats, swissStandings } = getRegionalTournament('s1-philadelphia');
+    expect(stats.meta).toMatchObject({ playerCount: 34, winnerName: 'Andrew Taylor', date: '2026-12-05' });
+    expect(swissStandings?.rows.map((row) => row.rank)).toEqual(stats.deckRows.map((deck) => deck.rank));
+    expect(swissStandings?.rows[0]).toMatchObject({ player: 'TheProdigy', points: 18 });
+    expect(swissStandings?.rows[33]).toMatchObject({ player: 'Gary', points: 0 });
+    expect(swissStandings?.rows.filter((row) => row.points === 18)).toHaveLength(3);
+    expect(stats.deckRows[29]).toMatchObject({ player: 'opshine59', frontLine1: 'Unreported', reserve: 'Unreported' });
+    expect(stats.characterAppearances.reduce((count, entry) => count + entry.count, 0)).toBe(33 * 4);
+    expect(stats.characterAppearances[0]).toMatchObject({ name: 'The Flaxans', count: 10 });
+    expect(stats.topHomebases).toContainEqual({ name: '221-B Baker St.', count: 6, catalogType: 'locations', top8: 1, top3: 0, wins: 0 });
+    expect(stats.cataclysmReportedCount).toBe(26);
+  });
+
+  it('links only the Philadelphia finishers with public XLCR decks', () => {
+    const { swissStandings } = getRegionalTournament('s1-philadelphia');
+    expect(swissStandings?.sourceUrl).toBe('https://topdeck.gg/bracket/season-one-regional-4-pax-unplugged-philadelphia-pa#metagame');
+    const deckLinks = Object.entries(swissStandings?.deckUrlsByRank ?? {});
+    expect(deckLinks.map(([rank]) => Number(rank))).toEqual([1, 2, 3, 6, 7, 8]);
+    const deckIds = deckLinks.map(([rank, href]) => {
+      if (!href) throw new Error(`Missing XLCR deck URL for place ${rank}`);
+      const url = new URL(href);
+      expect(url.origin).toBe('https://excelsior.cards');
+      expect(url.pathname).toMatch(/^\/users\/00000000-0000-0000-0000-000000000003\/decks\/[0-9a-f-]{36}$/);
+      expect(url.searchParams.get('readonly')).toBe('true');
+      return url.pathname;
+    });
+    expect(new Set(deckIds).size).toBe(6);
   });
 
   it('keeps the Seattle weekend source events separate and exposes complete deck rows', () => {

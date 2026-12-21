@@ -26,20 +26,22 @@ Landing page after login. Sections, top to bottom:
    special (`sky/specials/374_damien_darkblood.png`) and explains the card-scoped ruling
    text plus canonical LRG source link. Its thumbnail uses a dedicated zoomed crop centered
    on Damien so the card's yellow frame stays outside the tile image.
+   The PAX Unplugged Regional Recap tile uses a prepared, text-free Invincible artwork crop
+   and opens the Philadelphia recap.
    Tiles use shared `RecentUpdateTile` / `RecentUpdatesList` (`layout="rail"`). The cards
-   form a single-open accordion: every card is a button (`aria-expanded`). On desktop the
+   use a single-open accordion for announcements without a destination. On desktop the
    cards have a fixed height, so clicking a card expands it **horizontally only** (the flex
    tile grows, siblings shrink) to reveal its full title and summary — no card ever changes
-   height. Opening a card collapses any previously open one. On mobile the row stacks into
-   a full-width column and expansion is vertical instead. No modal or navigation from the tile.
-3. **Seattle Weekend** stats rail — one horizontally scrolling rail with a single combined set of
-   Regional + NAOL statistical tiles. The compact metadata placard switches between Regional and
-   NAOL winner summaries; the two static JSON event datasets remain separate underneath the
-   presentation. NAOL battleground and cataclysm values are excluded because their source coverage
-   is unreliable, and the combined captions state the reliable denominator. **View All** →
-   `/home/regionals?event=s1-seattle-weekend`. Its **Event recap** tab shows the combined masonry
-   collage and separate Regional / NAOL deck lists. Its peer **Season 1 totals** tab contains the
-   ongoing sortable character-performance tally.
+   height. Opening an accordion card collapses any previously open one. On mobile the row stacks
+   into a full-width column and expansion is vertical.
+3. **Philadelphia Regional** stats rail — horizontally scrolling cards for the PAX Unplugged recap,
+   including an interactive podium, a Top Reservist spotlight, and character, reserve, homebase,
+   battleground, and cataclysm breakdowns. **View All** → `/home/regionals?event=s1-philadelphia`. The full Top 8 results card
+   shows player lineups and the Swiss cut score. The event recap also
+   links to TopDeck and shows Swiss points alongside reported deck lineups and event records.
+   Earlier events remain in the event picker, including the combined Seattle Weekend recap and its
+   separate Regional and NAOL deck lists. **Season 1 totals** tracks character performance through
+   Philadelphia.
 4. **Community Decks** rail — horizontally scrolling `DeckTile`s backed by
    `GET /api/v1/community/decks` (user-shared public legal decks; first 12 from
    the feed). Same data as the Community page Community tab — see
@@ -64,8 +66,8 @@ Landing page after login. Sections, top to bottom:
 - Deck tiles use `compact` variant in the rail.
 
 ## Regenerating tournament stats
-The committed datasets cover Columbus, Niagara, Seattle Regional, Seattle NAOL, and the Season One
-character-performance summary. The builder reads the event blocks in `2026 Decks` from the default
+The committed datasets cover Columbus, Niagara, Seattle Regional, Seattle NAOL, Philadelphia, and the
+Season One character-performance summary. The builder reads the event blocks in `2026 Decks` from the default
 Desktop workbook `OP Modern 2026 Results.xlsx`. When the legacy regional workbook is available, its
 Season Zero sheets supply the historical comparison baseline:
 
@@ -74,6 +76,14 @@ npm run build:regional-stats
 ```
 
 Use `--skip-validation` to skip DB catalog checks. Pass a custom workbook path as the first argument.
+
+To refresh Philadelphia and the season totals from the separate workbook, use
+`npm run build:regional-stats -- --philadelphia '/path/to/Philly Data.xlsx'`. The builder takes the
+ranked deck rows from `Sheet1` and requires the legacy workbook for newcomer comparisons. The TopDeck
+standings source is `s1-philadelphia-standings.json`. Swiss points are keyed by rank and follow the
+public standings. The workbook’s event win–loss records and lineup rows drive the deck statistics.
+Workbook summary formulas are excluded from the aggregation. Unreported cards stay visible in the
+lineups and are excluded from card appearance counts.
 
 ## Notes
 - Responsive: hero and rails stack into a single column under `.layout-mobile`.

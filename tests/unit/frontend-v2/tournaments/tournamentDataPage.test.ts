@@ -45,7 +45,7 @@ const regionalRegistry = fs.readFileSync(
 
 describe('Tournament Data page', () => {
   it('keeps the event recap and ongoing season tally on separate top-level tabs', () => {
-    expect(page).toContain('<TournamentStatsRail expanded tournamentId={selectedPost.id} />');
+    expect(page).toContain('<TournamentStatsRail expanded post={selectedPost} />');
     expect(page).toContain('<TournamentDeckLineups post={selectedPost} />');
     expect(page).toContain('<SeasonCharacterPerformanceTable />');
     expect(page).toContain('Event recap');
@@ -55,7 +55,6 @@ describe('Tournament Data page', () => {
 
   it('prints separate Regional and NAOL deck lists within the event recap', () => {
     expect(tables).toContain('Every reported character combination');
-    expect(tables).toContain('Regional and NAOL remain separate deck lists.');
     expect(tables).toContain('aria-label="Seattle deck lists"');
     expect(tables).toContain("event.id === 's1-seattle-regional'");
     expect(tables).not.toContain('<th scope="col">Event</th>');

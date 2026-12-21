@@ -31,6 +31,7 @@ Generic text-only preview tile (no chart art zone). Single content column with t
 | Event placard | `TournamentPlacardTile` (`TournamentSummaryTile` alias) | Single-event metadata: name, season, location, date, players, winner; View All adds reported deck links in the placard footer |
 | Multi-event placard | `TournamentPlacardCarouselTile` | Switches between Regional and NAOL summaries inside one metadata tile; View All changes the submitted deck links with the active event |
 | Bar chart | `StatsChartTile` + `TournamentBarChart` | Ranked counts (characters, homebases, reserves, …) |
+| Results | `TournamentResultsTile` | Podium preview on Home, full Top 8 in the recap. Hover, focus, or tap a finisher to see their event record, lineup, homebase, and public XLCR deck link when available |
 | Pie chart | `StatsChartTile` + `TournamentPieChart` | Small categorical sets (cataclysms, ≤4 character groups) |
 | Card spotlight | `TournamentHighlightTile` | Single highlighted card + stat label |
 | Character newcomers | `TournamentCharacterListTile` | Artwork cycle on Home; clickable artwork mosaic on View All |
@@ -40,13 +41,15 @@ Generic text-only preview tile (no chart art zone). Single content column with t
 | Context | Preview |
 |---------|---------|
 | Empty list | Empty message in art |
-| Home rail (`rail`) | One full-bleed character at a time; desktop hover or touch press-and-hold cycles through the list, matching deck-preview timing; quick click/tap opens the visible character |
-| View All (`sm`/`md`/`lg`/`wide`/`tall`) | Full clickable artwork mosaic showing every newcomer at once; one newcomer fills the art width, while multi-card vertical slices crop from each card's left edge |
+| Single newcomer | Clickable spotlight artwork without an overlay or slide count |
+| Home rail (`rail`) | For multiple entries, desktop hover or touch press-and-hold cycles through the cards; quick click/tap opens the visible character |
+| View All (`sm`/`md`/`lg`/`wide`/`tall`) | For multiple entries, a clickable mosaic shows every newcomer at once, with vertical slices cropped from each card's left edge |
 
 ## Chart props (preview mode)
 
 **`TournamentBarChart`:** pass `fillContainer`, `maxRows={5}` on rails; `compact` for smaller ticks.
-Axis labels use `#a8b8d8`, truncated with ellipsis (no wrap).
+Axis labels wrap to two lines before truncating. A narrow column between the names and bars shows
+the exact count for every visible row. Hover still shows the full name and any additional statistics.
 
 **`TournamentPieChart`:** pass `fillContainer`, `showLegend={false}` on rails. Portion labels (small text + colored leader lines) render on slices by default when the legend is hidden; tooltips show full names on hover/click.
 

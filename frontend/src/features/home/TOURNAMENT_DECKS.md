@@ -11,7 +11,15 @@ The Home "Tournament Winning Decks" rail shows decks owned by the internal **`to
   `updated_at` descending. Registered **before** `/decks/:id` so the literal `tournament` segment isn't captured as an id.
   Requires an authenticated session.
 - Frontend: `fetchTournamentDecks()` in [`src/lib/api/decks.ts`](../../lib/api/decks.ts), filtered to
-  `tournamentDecksUserId` on Home, rendered as `DeckTile`s.
+  `tournamentDecksUserId` on Home, rendered as `DeckTile`s. The Home rail shows the newest event
+  first and sorts that event's decks by ascending placement. The sorter keeps the dates in
+  `tournamentPodiumDecks.ts` so Home can defer loading the recap data. It reads placement from
+  the deck title. Titles with no recognized event follow dated events
+  in feed order. Decks with no placement appear after ranked decks at the same event.
+- Dates for earlier decks without recap data come from the official
+  [Season Zero schedule](https://overpowercardgame.com/naol-and-lrg-2025-tournament-schedule/),
+  [PAX Unplugged announcement](https://overpowercardgame.com/overpower-2025-events-where-to-find-us-next/),
+  and [Nationals announcement](https://overpowercardgame.com/overpower-drops-the-gauntlet-2026-nationals-locked-in/).
 
 ## Managing tournament decks
 - **Production seed (Flyway):** `migrations/V288__Seed_tournament_decks.sql` seeds all decks owned by the local `tournament_decks` user at generation time (currently 7). Idempotent by deck name. Regenerate after local adds/edits with `npm run generate:tournament-deck-migration`.

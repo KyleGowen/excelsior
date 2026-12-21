@@ -24,6 +24,9 @@
   transition: border-color var(--dur-fast) var(--ease-out),
     flex-grow var(--dur-med) var(--ease-out);
 }
+.home__news-item--link {
+  text-decoration: none;
+}
 .home__news-item:hover {
   border-color: var(--color-border-accent);
 }

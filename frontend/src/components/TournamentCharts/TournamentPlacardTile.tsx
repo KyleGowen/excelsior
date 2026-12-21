@@ -29,7 +29,7 @@ export function TournamentPlacardTile({
       className="tournament-placard-tile"
       variant={variant}
       title={meta.title}
-      subtitle={meta.seasonLabel}
+      subtitle={variant === 'rail' ? meta.railSeasonLabel ?? meta.seasonLabel : meta.seasonLabel}
       sections={sections}
       footer={
         showPodium && podiumEntries ? (

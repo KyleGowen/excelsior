@@ -27,6 +27,7 @@ export const TOURNAMENT_NAME_ALIASES: Record<string, string> = {
   'Heimdall': 'Heimdell',
   'Tanupa': 'Tunupa: Mountain God',
   'Dejah Thorus': 'Dejah Thoris',
+  Wukong: 'Sun Wukong',
 };
 
 export function catalogTypeForCanonicalName(

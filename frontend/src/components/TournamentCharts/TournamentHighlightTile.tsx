@@ -8,6 +8,7 @@ interface TournamentHighlightTileProps {
   eventSubtitle?: string;
   detail?: string;
   cardName: string;
+  showCardName?: boolean;
   card: CatalogCard | null;
   catalogType: CatalogType;
   onClick?: () => void;
@@ -19,6 +20,7 @@ export function TournamentHighlightTile({
   eventSubtitle,
   detail,
   cardName,
+  showCardName = true,
   card,
   catalogType,
   onClick,
@@ -34,7 +36,7 @@ export function TournamentHighlightTile({
       titleCaps
       eventSubtitle={eventSubtitle}
       detail={detail}
-      subtitle={cardName}
+      subtitle={showCardName ? cardName : undefined}
       className="stats-chart-tile tournament-highlight-tile"
     >
       {card ? (
@@ -51,6 +53,9 @@ export function TournamentHighlightTile({
             catalogType={catalogType}
             useThumbnail
             loading="eager"
+            isFoil={card.is_foil}
+            foilSeed={card.id}
+            foilSize="hero"
             showFlipControl={false}
           />
         </button>

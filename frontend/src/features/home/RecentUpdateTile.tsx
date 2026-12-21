@@ -1,6 +1,8 @@
+import { Link } from 'react-router-dom';
 import { useImageAssets } from '../../lib/images/useImageAssets';
 import { IconSparkles } from '../../components/icons';
 import type { RecentUpdate } from '../../lib/api/types';
+import { buildRegionalEventPath } from '../../lib/tournaments/regionalTournaments';
 import { formatUpdateTypeLabel } from './recentUpdatesUtils';
 import './recentUpdates.css';
 
@@ -17,6 +19,7 @@ export function RecentUpdateTile({ item, isOpen, onToggle }: RecentUpdateTilePro
   const thumbnailUrl = imagePath
     ? (isPreparedThumbnail ? assetUrl(imagePath) : resolveThumbUrl(imagePath))
     : null;
+  const isPhiladelphiaRecap = item.id === 'a1000001-0000-4000-8000-000000000017';
   const typeLabel = formatUpdateTypeLabel(item.type);
   const typeClass = item.type.replace(/_/g, '-');
   const isSkyboundLaunch = item.id === 'a1000001-0000-4000-8000-000000000007';
@@ -42,13 +45,8 @@ export function RecentUpdateTile({ item, isOpen, onToggle }: RecentUpdateTilePro
                 ? 'home__news-thumb-image--topdeck-profile'
                 : undefined;
 
-  return (
-    <button
-      type="button"
-      className={`home__news-item${isOpen ? ' home__news-item--open' : ''}`}
-      aria-expanded={isOpen}
-      onClick={onToggle}
-    >
+  const content = (
+    <>
       <div className="home__news-thumb">
         {thumbnailUrl ? (
           <img
@@ -78,6 +76,25 @@ export function RecentUpdateTile({ item, isOpen, onToggle }: RecentUpdateTilePro
           })}
         </span>
       </div>
+    </>
+  );
+
+  if (isPhiladelphiaRecap) {
+    return (
+      <Link className="home__news-item home__news-item--link" to={buildRegionalEventPath('s1-philadelphia')}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className={`home__news-item${isOpen ? ' home__news-item--open' : ''}`}
+      aria-expanded={isOpen}
+      onClick={onToggle}
+    >
+      {content}
     </button>
   );
 }

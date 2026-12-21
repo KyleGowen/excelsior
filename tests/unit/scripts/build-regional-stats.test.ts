@@ -185,6 +185,8 @@ describe('parseS1SheetRows', () => {
 describe('parse2026DeckSectionRows', () => {
   it('parses a named event block with records and the complete lineup', () => {
     const rows = [
+      ['Seattle'],
+      [],
       ['Seattle', 'New Top 8er?', 'Player', 'Wins', 'Losses', 'Front Line 1', 'Front Line 2', 'Front Line 3', 'Reserve', 'Homebase', 'Battleground', 'Cataclysm', 'Mission', 'Card Count', 'Event'],
       [1, '', 'Andrew Taylor', 10, 0, 'The Flaxans', 'Wicked Witch', 'Joan of Arc', 'Black Samson', 'The Round Table', 'GDA', 'Green Ghost', 'None', 51, ''],
       ['', '', '', '', ''],
@@ -312,20 +314,18 @@ describe('Seattle weekend committed stats snapshots', () => {
     const witch = season.characters.find((entry: { name: string }) => entry.name === 'Wicked Witch');
     const flaxans = season.characters.find((entry: { name: string }) => entry.name === 'The Flaxans');
 
-    expect(season.meta).toMatchObject({ eventCount: 4, deckCount: 163, throughDate: '2026-09-06' });
+    expect(season.meta).toMatchObject({ eventCount: 5, deckCount: 197, throughDate: '2026-12-05' });
     expect(witch).toMatchObject({
-      appearances: 56,
-      gameWins: 227,
-      gameLosses: 197,
-      gameWinRate: 0.535377358490566,
+      appearances: 63,
+      gameWins: 253,
+      gameLosses: 221,
+      gameWinRate: 0.5337552742616034,
     });
     expect(flaxans).toMatchObject({
-      // The raw deck rows contain 18 Flaxans lineups. The workbook's cached
-      // analysis appearance cell says 17, while its 80-56 record includes all 18.
-      appearances: 18,
-      gameWins: 80,
-      gameLosses: 56,
-      gameWinRate: 0.5882352941176471,
+      appearances: 28,
+      gameWins: 125,
+      gameLosses: 86,
+      gameWinRate: 0.5924170616113744,
     });
   });
 });

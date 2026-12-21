@@ -606,6 +606,8 @@ News/announcement tiles on `/home` (rail) and `/home/updates` (full list). Share
 [`RecentUpdateTile.tsx`](frontend/src/features/home/RecentUpdateTile.tsx),
 [`RecentUpdatesList.tsx`](frontend/src/features/home/RecentUpdatesList.tsx).
 
+The PAX Unplugged Regional Recap tile links to the event and shows the centered, text-free Invincible crop.
+
 | Element | Tokens / values |
 |---|---|
 | Section View All (`.home__view-all`) | `--color-accent-bright`, `--font-size-sm`, semibold; matches deck rails |
@@ -633,24 +635,35 @@ News/announcement tiles on `/home` (rail) and `/home/updates` (full list). Share
 
 Below Recent Updates and the Seattle Weekend preview, deck rails appear in this order:
 **Community Decks**, **Tournament Winning Decks**, then **Preconstructed Decks**. All use the
-shared compact `DeckTile` rail sizing. The Preconstructed rail flattens official decks in
+shared compact `DeckTile` rail sizing. The Tournament Winning Decks rail groups decks by
+tournament, newest event first, with each tournament’s best finish first. The Preconstructed rail flattens official decks in
 newest-first release-set order, excludes featured upgrades, suppresses owner/date/legality
 metadata, and links View All to `/community#preconstructed`.
 
 ## Home — Regionals stats rail (Preview Data Tiles)
 
-The newest tournament post is featured on `/home` as one horizontal **rail**. The Seattle Weekend
-post presents one combined set of statistical tiles covering the Regional and NAOL. Its upper-left
+The newest tournament post is featured on `/home` as one horizontal **rail**. Philadelphia Regional
+opens with an event placard subtitled **PAX Unplugged · S1** and a Regional Podium tile. Placed rows show each player's Swiss
+points, and the header shows the cut score. The expanded Top 8 Results tile includes all eight
+finishers. Hovering, focusing, or tapping a row updates the visible event win–loss record, front
+line, reserve, and homebase. Lineup values stay on one line and automatically scroll only when
+they overflow and the pointer is over that finisher’s row. **Deck List ↗** appears in the selected finisher’s details
+when their public deck is available and opens it on Excelsior in a new tab. The link is 1 pt larger
+than the surrounding detail text. **View All** opens
+`/home/regionals?event=s1-philadelphia`. The recap links to the TopDeck bracket and to the standings
+table, which has distinct Swiss points and event win–loss columns beside the reported lineups.
+
+The Seattle Weekend post remains in the event picker and presents one combined set of statistical
+tiles covering the Regional and NAOL. Its upper-left
 placard uses a compact Regional / NAOL switch so the two event identities, winner summaries, and
 submitted deck links stay distinct. The source JSON remains separate. NAOL battleground and
 cataclysm fields are excluded from aggregation because those source fields were not reliably reported;
 the combined Battlegrounds caption explicitly limits its coverage to the 32 Regional decks, while
 Cataclysms reports its reliable selection count against all 68 weekend decks.
-**View All** opens `/home/regionals?event=s1-seattle-weekend`, a reusable **12-column Tournament
-Data dashboard** with a post selector. **Event recap** contains the combined collage plus separate
-Regional and NAOL deck-list tabs. **Season 1 totals** is a peer page tab containing the ongoing
-sortable season tally instead of appending that large table to every event recap. Legacy Seattle
-event URLs resolve to the combined post.
+The reusable **12-column Tournament Data dashboard** has a post selector. Seattle’s **Event recap**
+contains the combined collage plus separate Regional and NAOL deck-list tabs. **Season 1 totals** is a
+peer page tab containing the sortable season tally through Philadelphia. Legacy Seattle event URLs
+resolve to the combined post.
 Shell uses **shadcn/ui `Card`** via [`DashboardTile`](frontend/src/components/dashboard/DashboardTile.tsx) with **`.deck-tile` outer parity** (`--color-bg-panel`, `1px solid var(--color-border)`, `--radius-lg`, no default shadow). See
 [`SHADCN_UI.md`](docs/current/SHADCN_UI.md), [`DashboardGrid.md`](frontend/src/components/dashboard/DashboardGrid.md),
 and [`TournamentCharts.md`](frontend/src/components/TournamentCharts/TournamentCharts.md).
@@ -676,7 +689,8 @@ The event metadata tile is always anchored at column 1, row 1. All other tiles a
 | `meta` | Event metadata (includes reported deck links on View All) | 3 columns | `sm` |
 | `characterAppearances` | Character Appearances | 5 columns | `wide` |
 | `top8Characters` | Top 8 Characters | 4 columns | `tall` |
-| `highestTop8Rate` | Highest Top 8 spotlight | 3 columns | `sm` |
+| `highestTop8Rate` | Highest Top 8 Conversion spotlight | 3 columns | `sm` |
+| `topReservist` | Top Reservist spotlight with reserve appearances and Top 8 finishes | 3 columns | `sm` |
 | `topReservists` | Top Reservists | 5 columns | `md` |
 | `topCataclysms` | Top Cataclysms | 4 columns | `md` |
 | `topHomebases` | Top Homebases | 3 columns | `md` |
@@ -698,16 +712,18 @@ the 68 weekend decks supplied a reliable selection.
 On mobile, `ColumbusDashboardGrid` uses `COLUMBUS_MOBILE_BANDS` — a single full-width column. Stacked tiles use **`gap-y-3`** (`12px` / `var(--space-3)`) so each tile is separated by a small buffer. Order:
 
 1. `meta` — event placard with date, players, winner, and **reported deck link rows** in the placard footer (normally podium placements; Seattle also includes 6th/8th where supplied); badges `.tournament-podium-tile__badge`; 44px+ tap targets; navigates to `/users/{tournamentDecksUserId}/decks/{id}?readonly=true`.
-2. `top8Characters`
-3. `topHomebases`
-4. `topBattlegrounds`
-5. `characterAppearances` (wide splash)
-6. `topReservists`
-7. `topCataclysms`
-8. `highestTop8Rate`
-9. `mostPlaysWithoutTop8`
-10. `newWinningCharacters`
-11. `newTop8Characters`
+2. `results` when standings are available
+3. `top8Characters`
+4. `topHomebases`
+5. `topBattlegrounds`
+6. `characterAppearances` (wide splash)
+7. `topReservist`
+8. `topReservists`
+9. `topCataclysms`
+10. `highestTop8Rate`
+11. `mostPlaysWithoutTop8`
+12. `newWinningCharacters`
+13. `newTop8Characters`
 
 The Home horizontal stats rail uses the complete dashboard tile order. Seattle renders that order
 once for the combined weekend totals. Its metadata placard switches between Regional and NAOL and
@@ -737,16 +753,17 @@ Table headers remain sticky inside a bounded vertical scroll region, including o
 | Type | Component | Art zone | Body caption |
 |---|---|---|---|
 | Event metadata | `TournamentPlacardTile` / `TournamentPlacardCarouselTile` / `PreviewTextTile` | Title hierarchy: H1 name, H2 season, then Location / Date / Players / Winner; multi-event posts switch between event slides; View All adds the selected event's submitted deck links in `.preview-text-tile__footer` | Fluid `clamp()` type; unified content (no art/body split) |
-| Bar chart | `StatsChartTile` + `TournamentBarChart` | Horizontal bars, `fillContainer`, max 5 rows on rail | Title + subtitle + footnote, **bottom-center** |
-| Pie chart | `StatsChartTile` + `TournamentPieChart` | Donut fills art (42% outer when labeled); preview portion labels use **straight radial** leader lines to tile edge (~2.12× slice radius), `clamp()`/radius-scaled font; **2-slice pies** stagger labels top-right / bottom-left (~22° off vertical) | Title + subtitle, **bottom-center** |
-| Card spotlight | `TournamentHighlightTile` | Card full-bleed (no text overlay) | Label (caps) + detail + name, **bottom-center** |
-| Character newcomers | `TournamentCharacterListTile` | Home rail: one full-bleed artwork cycles on desktop hover or touch press-and-hold; View All: clickable full-roster artwork mosaic | Title + newcomer count **bottom-center** |
+| Bar chart | `StatsChartTile` + `TournamentBarChart` | Exact counts between the category labels and horizontal bars, one shade lighter than the labels. Names wrap onto two lines. `fillContainer` shows up to 5 rows on the rail | Title + subtitle + footnote, **bottom-center** |
+| Results | `TournamentResultsTile` | Ranked buttons with Swiss points, an active-row outline, and a persistent detail panel. Three finishers on Home and eight in the expanded recap. The detail panel sits alongside the list when the tile is wide enough | Title, field size, and Swiss cut score in the header |
+| Pie chart | `StatsChartTile` + `TournamentPieChart` | Consistent slice colors across interactive and static donuts. Donut fills art (42% outer when labeled). Preview labels use straight radial leader lines to tile edge (~2.12× slice radius) and radius-scaled type. Two-slice pies stagger labels top-right and bottom-left (~22° off vertical) | Title + subtitle, **bottom-center** |
+| Card spotlight | `TournamentHighlightTile` | Card full-bleed (no text overlay) | Label (caps) + detail + name, **bottom-center**. The conversion caption includes the character name and how many decks made Top 8. Long titles and captions wrap |
+| Character newcomers | `TournamentCharacterListTile` | A single newcomer uses spotlight art. Multiple newcomers cycle on the Home rail and form a clickable mosaic on View All | Title + newcomer count **bottom-center** |
 
-The newcomer tiles (`New Winning Characters` and `New Top 8 Characters`) deliberately use two
-presentations. The constrained Home rail mirrors `DeckTile`: the visible character advances after a
+The newcomer tiles (`New Winning Characters` and `New Top 8 Characters`) use the spotlight format
+for a single character. With multiple entries, the constrained Home rail mirrors `DeckTile`: the visible character advances after a
 1s desktop hover or 750ms touch hold, then every 1.5s; a quick click/tap opens the currently visible
-card. The expanded Regionals dashboard replaces the cycle with an artwork mosaic: one newcomer fills
-the full art width, two columns are used for 2–8 entries, and three columns are used above eight entries.
+card. The expanded Regionals dashboard replaces the cycle with an artwork mosaic. It uses two columns
+for 2–8 entries and three columns above eight entries.
 Multi-card vertical slices crop from each card's left edge and retain that anchor during hover zoom so
 the character art is not clipped from the leading side. Every card remains clickable.
 
@@ -775,7 +792,7 @@ the character art is not clipped from the leading side. Every card remains click
 | Element | Tokens / values |
 |---|---|
 | Bar colors | `#00e5ff`, `#3aa0ff`, `#4bd07b`, `#f6a623`, `#b06bff`, `#ef4d5a`, `#1c7d92` |
-| Axis tick labels | `#a8b8d8`; truncated single-line (no wrap) |
+| Axis tick labels | Bar chart names wrap to two lines before truncating |
 | Chart tooltip | `--color-bg-elevated`, `--color-border-strong`, `--shadow-panel` |
 | View All dashboard | `DashboardGrid` 12-col; layout in `columbusDashboardLayout.ts` | Section icon `IconTrophy` in `.home__section-icon` |
 

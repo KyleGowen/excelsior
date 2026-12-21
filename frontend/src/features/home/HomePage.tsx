@@ -12,6 +12,7 @@ import {
   enrichDeckListPreviewImages,
 } from '../../lib/decks/deckPreviewImages';
 import { flattenOfficialPreconstructedDecks } from './preconstructedRail';
+import { sortTournamentDecks } from '../../lib/tournaments/tournamentPodiumDecks';
 import { DeckTile } from '../../components/DeckTile';
 import { LoadingState } from '../../components/LoadingState';
 import { EmptyState } from '../../components/EmptyState';
@@ -84,8 +85,11 @@ export default function HomePage() {
     staleTime: 10 * 60 * 1000,
   });
 
-  const tournamentDecks = (tournamentQuery.data ?? []).filter(
-    (deck) => !tournamentDecksUserId || deck.metadata.userId === tournamentDecksUserId,
+  const tournamentDecks = useMemo(
+    () => sortTournamentDecks((tournamentQuery.data ?? []).filter(
+      (deck) => !tournamentDecksUserId || deck.metadata.userId === tournamentDecksUserId,
+    )),
+    [tournamentQuery.data, tournamentDecksUserId],
   );
 
   const preconstructedQuery = useQuery({

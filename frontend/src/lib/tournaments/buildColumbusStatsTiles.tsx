@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { CatalogCard } from '../../lib/api/types';
-import type { CountEntry, SpotlightEntry, TournamentEventStats } from '../../lib/tournaments/types';
+import type { CountEntry, SpotlightEntry, TournamentEventStats, TournamentSwissStandings } from '../../lib/tournaments/types';
 import type { DashboardTileVariant } from '../../components/dashboard';
 import type { ColumbusDashboardTileId } from './columbusDashboardLayout';
 import type { TournamentPodiumDeckEntry } from './tournamentPodiumDecks';
@@ -13,6 +13,7 @@ import {
   TournamentSummaryTile,
   type TournamentPlacardSlide,
 } from '../../components/TournamentCharts';
+import { TournamentResultsTile } from '../../components/TournamentCharts/TournamentResultsTile';
 
 const HOME_CHART_LIMIT = 5;
 const RAIL_BAR_MAX_ROWS = 5;
@@ -33,6 +34,7 @@ export interface BuildColumbusTilesOptions {
   deckReturnTo?: string;
   eventSubtitle?: string;
   showWinnerWithPodium?: boolean;
+  swissStandings?: TournamentSwissStandings;
 }
 
 function resolveVariant(
@@ -61,6 +63,7 @@ export function buildColumbusTileById(
     deckReturnTo,
     eventSubtitle,
     showWinnerWithPodium,
+    swissStandings,
   } = options;
 
   const variant = resolveVariant(expanded, tileVariant);
@@ -88,6 +91,11 @@ export function buildColumbusTileById(
           showWinnerWithPodium={showWinnerWithPodium}
         />
       );
+
+    case 'results':
+      return swissStandings?.rows.length
+        ? <TournamentResultsTile key={stats.meta.id} variant={variant} standings={swissStandings} decks={stats.deckRows} />
+        : null;
 
     case 'characterAppearances':
       return (
@@ -163,6 +171,22 @@ export function buildColumbusTileById(
           isClickable={isClickable}
         />
       );
+
+    case 'topReservist': {
+      const [leader, runnerUp] = stats.topReserves;
+      if (!leader) return null;
+
+      const top8Plays = stats.deckRows.filter((deck) => deck.rank <= 8 && deck.reserve === leader.name).length;
+      const appearances = `${leader.count} reserve appearance${leader.count === 1 ? '' : 's'}`;
+      return renderSpotlight({
+        name: leader.name,
+        catalogType: leader.catalogType,
+        totalPlays: leader.count,
+        top8Plays,
+        label: runnerUp?.count === leader.count ? 'Top Reservist (tie)' : 'Top Reservist',
+        detail: `${appearances} · ${top8Plays} in Top 8`,
+      }, id);
+    }
 
     case 'topReservists':
       return (

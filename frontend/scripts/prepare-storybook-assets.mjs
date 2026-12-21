@@ -9,6 +9,7 @@ const repositoryRoot = resolve(frontendRoot, '..');
 const outputRoot = resolve(frontendRoot, '.storybook/static');
 
 const assets = [
+  'src/resources/images/home/pax-unplugged-invincible.png',
   'src/resources/images/logo/logo5.png',
   'src/resources/images/logo/logo6.png',
   'src/resources/images/login/login-bg.png',

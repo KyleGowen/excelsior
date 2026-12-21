@@ -6,12 +6,14 @@ function joinLayoutClasses(...parts: Array<string | undefined>): string {
 
 export type ColumbusDashboardTileId =
   | 'meta'
+  | 'results'
   | 'characterAppearances'
   | 'top8Characters'
   | 'mostPlaysWithoutTop8'
   | 'highestTop8Rate'
   | 'newWinningCharacters'
   | 'newTop8Characters'
+  | 'topReservist'
   | 'topReservists'
   | 'topHomebases'
   | 'topBattlegrounds'
@@ -48,9 +50,11 @@ export interface ColumbusDashboardBand {
  */
 export const COLUMBUS_DESKTOP_MASONRY_ORDER: ColumbusDashboardTileId[] = [
   'meta',
+  'results',
   'characterAppearances',
   'top8Characters',
   'highestTop8Rate',
+  'topReservist',
   'topReservists',
   'topCataclysms',
   'topHomebases',
@@ -71,10 +75,12 @@ export const COLUMBUS_MOBILE_BANDS: ColumbusDashboardBand[] = [
         colSpan: 12,
         tileIds: [
           'meta',
+          'results',
           'top8Characters',
           'topHomebases',
           'topBattlegrounds',
           'characterAppearances',
+          'topReservist',
           'topReservists',
           'topCataclysms',
           'highestTop8Rate',
@@ -94,8 +100,10 @@ export function getColumbusMobileTileOrder(): ColumbusDashboardTileId[] {
 /** Tile widths and variants. Masonry calculates desktop row spans from rendered height. */
 export const COLUMBUS_DASHBOARD_LAYOUT: DashboardLayoutPlacement[] = [
   { id: 'meta', colSpan: 3, rowSpan: 1, tileVariant: 'sm' },
+  { id: 'results', colSpan: 4, rowSpan: 1, tileVariant: 'md' },
   { id: 'highestTop8Rate', colSpan: 3, rowSpan: 1, tileVariant: 'sm' },
   { id: 'characterAppearances', colSpan: 5, rowSpan: 1, tileVariant: 'wide' },
+  { id: 'topReservist', colSpan: 3, rowSpan: 1, tileVariant: 'sm' },
   { id: 'mostPlaysWithoutTop8', colSpan: 2, rowSpan: 1, tileVariant: 'sm' },
   { id: 'newWinningCharacters', colSpan: 2, rowSpan: 1, tileVariant: 'sm' },
   { id: 'top8Characters', colSpan: 4, rowSpan: 1, tileVariant: 'tall' },

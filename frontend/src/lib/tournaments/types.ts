@@ -35,6 +35,12 @@ export interface TournamentBreakdownEntry {
   count: number;
 }
 
+export interface TournamentSwissStandings {
+  sourceUrl: string;
+  deckUrlsByRank?: Partial<Record<number, string>>;
+  rows: { rank: number; player: string; points: number }[];
+}
+
 export interface SeasonCharacterPerformanceEntry extends CountEntry {
   appearances: number;
   gameWins: number;
@@ -82,6 +88,7 @@ export interface TournamentEventMeta {
   playerCount: number;
   winnerName: string;
   seasonLabel: string;
+  railSeasonLabel?: string;
   location?: TournamentEventLocation;
 }
 

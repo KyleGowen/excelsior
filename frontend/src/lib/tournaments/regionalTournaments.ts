@@ -1,14 +1,18 @@
 import columbusStats from '../../data/tournaments/s1-columbus.json';
 import niagaraStats from '../../data/tournaments/s1-niagara.json';
+import philadelphiaStandings from '../../data/tournaments/s1-philadelphia-standings.json';
+import philadelphiaStats from '../../data/tournaments/s1-philadelphia.json';
 import seattleNaolStats from '../../data/tournaments/s1-seattle-naol.json';
 import seattleRegionalStats from '../../data/tournaments/s1-seattle-regional.json';
 import type {
   TournamentEventStats,
   TournamentPodiumResult,
+  TournamentSwissStandings,
   TournamentUnavailableStat,
 } from './types';
 
-export const FEATURED_TOURNAMENT_ID = 's1-seattle-weekend' as const;
+export const FEATURED_TOURNAMENT_ID = 's1-philadelphia' as const;
+const SEATTLE_WEEKEND_ID = 's1-seattle-weekend';
 export const REGIONAL_TOURNAMENT_DECKS_USER_ID = '00000000-0000-0000-0000-000000000003';
 
 export const COLUMBUS_PODIUM_DECK_IDS = {
@@ -44,6 +48,7 @@ export interface RegionalTournamentDefinition {
   stableDeckIds?: Partial<Record<TournamentPodiumResult['placement'], string>>;
   stableDeckUserId?: string;
   unavailableStats?: TournamentUnavailableStat[];
+  swissStandings?: TournamentSwissStandings;
 }
 
 export interface TournamentPostDefinition {
@@ -55,6 +60,14 @@ export interface TournamentPostDefinition {
 }
 
 export const REGIONAL_TOURNAMENTS: RegionalTournamentDefinition[] = [
+  {
+    id: FEATURED_TOURNAMENT_ID,
+    selectorLabel: 'Philadelphia Regional — Dec 2026',
+    deckNameLabel: 'Philadelphia',
+    stats: philadelphiaStats as TournamentEventStats,
+    podium: [],
+    swissStandings: philadelphiaStandings,
+  },
   {
     id: 's1-seattle-regional',
     selectorLabel: 'Seattle Regional — Sep 2026',
@@ -111,6 +124,7 @@ export const REGIONAL_TOURNAMENTS: RegionalTournamentDefinition[] = [
   },
 ];
 
+const philadelphia = REGIONAL_TOURNAMENTS.find((event) => event.id === FEATURED_TOURNAMENT_ID)!;
 const seattleRegional = REGIONAL_TOURNAMENTS.find((event) => event.id === 's1-seattle-regional')!;
 const seattleNaol = REGIONAL_TOURNAMENTS.find((event) => event.id === 's1-seattle-naol')!;
 const niagara = REGIONAL_TOURNAMENTS.find((event) => event.id === 's1-niagara')!;
@@ -120,6 +134,13 @@ const columbus = REGIONAL_TOURNAMENTS.find((event) => event.id === 's1-columbus'
 export const TOURNAMENT_POSTS: TournamentPostDefinition[] = [
   {
     id: FEATURED_TOURNAMENT_ID,
+    selectorLabel: philadelphia.selectorLabel,
+    title: philadelphia.stats.meta.title,
+    subtitle: 'PAX Unplugged · December 5, 2026 · 34 players',
+    events: [philadelphia],
+  },
+  {
+    id: SEATTLE_WEEKEND_ID,
     selectorLabel: 'Seattle Weekend — Sep 2026',
     title: 'Seattle Weekend',
     subtitle: 'September 5–6, 2026 · 68 decks across two events',
@@ -143,16 +164,18 @@ export const TOURNAMENT_POSTS: TournamentPostDefinition[] = [
 
 export function getRegionalTournament(id: string | null | undefined): RegionalTournamentDefinition {
   return REGIONAL_TOURNAMENTS.find((tournament) => tournament.id === id)
-    ?? seattleNaol;
+    ?? philadelphia;
 }
 
-export function getTournamentPost(id: string | null | undefined): TournamentPostDefinition {
+export function getTournamentPost(
+  id: string | null | undefined,
+  posts = TOURNAMENT_POSTS,
+): TournamentPostDefinition {
   const normalizedId = id === 's1-seattle-regional' || id === 's1-seattle-naol'
-    ? FEATURED_TOURNAMENT_ID
+    ? SEATTLE_WEEKEND_ID
     : id;
 
-  return TOURNAMENT_POSTS.find((post) => post.id === normalizedId)
-    ?? TOURNAMENT_POSTS[0];
+  return posts.find((post) => post.id === normalizedId) ?? posts[0];
 }
 
 export function buildRegionalEventPath(id: string): string {

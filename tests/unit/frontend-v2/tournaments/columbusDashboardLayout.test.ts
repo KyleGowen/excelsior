@@ -19,17 +19,16 @@ const dashboardGrid = fs.readFileSync(
 );
 
 describe('columbusDashboardLayout', () => {
-  it('defines 11 layout placements and 11 home-rail tiles', () => {
-    expect(COLUMBUS_TILE_ORDER).toHaveLength(11);
-    expect(COLUMBUS_DASHBOARD_LAYOUT).toHaveLength(11);
-    expect(new Set(COLUMBUS_TILE_ORDER).size).toBe(11);
+  it('defines one home-rail tile for each placement and puts results after metadata', () => {
+    expect(COLUMBUS_TILE_ORDER).toHaveLength(COLUMBUS_DASHBOARD_LAYOUT.length);
+    expect(new Set(COLUMBUS_TILE_ORDER).size).toBe(COLUMBUS_TILE_ORDER.length);
+    expect(COLUMBUS_TILE_ORDER.slice(0, 2)).toEqual(['meta', 'results']);
   });
 
   it('uses every tile once in desktop masonry and keeps metadata first', () => {
-    expect(COLUMBUS_DESKTOP_MASONRY_ORDER).toHaveLength(11);
-    expect(new Set(COLUMBUS_DESKTOP_MASONRY_ORDER).size).toBe(11);
+    expect(COLUMBUS_DESKTOP_MASONRY_ORDER).toHaveLength(COLUMBUS_TILE_ORDER.length);
     expect(new Set(COLUMBUS_DESKTOP_MASONRY_ORDER)).toEqual(new Set(COLUMBUS_TILE_ORDER));
-    expect(COLUMBUS_DESKTOP_MASONRY_ORDER[0]).toBe('meta');
+    expect(COLUMBUS_DESKTOP_MASONRY_ORDER.slice(0, 2)).toEqual(['meta', 'results']);
   });
 
   it('preserves the established desktop tile widths and variants', () => {
@@ -44,6 +43,14 @@ describe('columbusDashboardLayout', () => {
     expect(getPlacementForTile('newWinningCharacters')).toMatchObject({ colSpan: 2, tileVariant: 'sm' });
   });
 
+  it('places the Top Reservist spotlight before the reserve rankings in every layout', () => {
+    for (const layout of [COLUMBUS_TILE_ORDER, COLUMBUS_DESKTOP_MASONRY_ORDER, getColumbusMobileTileOrder()]) {
+      const spotlightIndex = layout.indexOf('topReservist');
+      expect(spotlightIndex).toBeGreaterThan(-1);
+      expect(spotlightIndex).toBeLessThan(layout.indexOf('topReservists'));
+    }
+  });
+
   it('leaves desktop positions fluid instead of assigning fixed rows and columns', () => {
     for (const placement of COLUMBUS_DASHBOARD_LAYOUT) {
       expect(placement.colStart).toBeUndefined();
@@ -52,7 +59,7 @@ describe('columbusDashboardLayout', () => {
       expect(placement.stackRole).toBeUndefined();
       expect(placement.rowSpan).toBe(1);
     }
-    expect(getColumbusDashboardGridPlacements()).toHaveLength(11);
+    expect(getColumbusDashboardGridPlacements()).toHaveLength(COLUMBUS_TILE_ORDER.length);
     expect(getStackedPlacements('meta')).toHaveLength(0);
   });
 
@@ -66,12 +73,10 @@ describe('columbusDashboardLayout', () => {
 
   it('keeps the deliberate mobile order in one full-width stack', () => {
     const mobileOrder = getColumbusMobileTileOrder();
-    expect(mobileOrder).toHaveLength(11);
-    expect(mobileOrder[0]).toBe('meta');
-    expect(mobileOrder[1]).toBe('top8Characters');
-    expect(mobileOrder[2]).toBe('topHomebases');
-    expect(mobileOrder[3]).toBe('topBattlegrounds');
-    expect(mobileOrder[4]).toBe('characterAppearances');
+    expect(mobileOrder).toHaveLength(COLUMBUS_TILE_ORDER.length);
+    expect(mobileOrder.slice(0, 6)).toEqual([
+      'meta', 'results', 'top8Characters', 'topHomebases', 'topBattlegrounds', 'characterAppearances',
+    ]);
     expect(mobileOrder.slice(-4)).toEqual([
       'highestTop8Rate',
       'mostPlaysWithoutTop8',

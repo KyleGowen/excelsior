@@ -15,8 +15,13 @@ import type {
 const CHARACTER_COLS = ['frontLine1', 'frontLine2', 'frontLine3', 'reserve'] as const;
 const UNREPORTED = 'Unreported';
 
-function inc(map: Map<string, number>, rawName: string, slot: 'character' | 'reserve' | 'homebase' | 'cataclysm'): void {
+function reportedCardName(rawName: string): string {
   const name = normalizeTournamentName(rawName);
+  return name.toLowerCase() === UNREPORTED.toLowerCase() ? '' : name;
+}
+
+function inc(map: Map<string, number>, rawName: string, slot: 'character' | 'reserve' | 'homebase' | 'cataclysm'): void {
+  const name = reportedCardName(rawName);
   if (!name) return;
   const key = `${slot}:${name}`;
   map.set(key, (map.get(key) ?? 0) + 1);
@@ -24,7 +29,7 @@ function inc(map: Map<string, number>, rawName: string, slot: 'character' | 'res
 
 function characterSlots(row: RegionalDeckRow): string[] {
   return [row.frontLine1, row.frontLine2, row.frontLine3, row.reserve]
-    .map((v) => normalizeTournamentName(v))
+    .map(reportedCardName)
     .filter(Boolean);
 }
 
@@ -36,11 +41,11 @@ function reportValue(rawName: string): string {
 function normalizeDeckRow(row: RegionalDeckRow): RegionalDeckRow {
   return {
     ...row,
-    frontLine1: normalizeTournamentName(row.frontLine1),
-    frontLine2: normalizeTournamentName(row.frontLine2),
-    frontLine3: normalizeTournamentName(row.frontLine3),
-    reserve: normalizeTournamentName(row.reserve),
-    homebase: normalizeTournamentName(row.homebase),
+    frontLine1: reportValue(normalizeTournamentName(row.frontLine1)),
+    frontLine2: reportValue(normalizeTournamentName(row.frontLine2)),
+    frontLine3: reportValue(normalizeTournamentName(row.frontLine3)),
+    reserve: reportValue(normalizeTournamentName(row.reserve)),
+    homebase: reportValue(normalizeTournamentName(row.homebase)),
     battleground: reportValue(row.battleground),
     cataclysm: reportValue(row.cataclysm),
     mission: reportValue(row.mission),
@@ -185,11 +190,9 @@ export function aggregateRegionalStats(input: AggregateRegionalStatsInput): Tour
       }
     }
 
-    if (normalizeTournamentName(row.reserve)) {
-      inc(reserveMap, row.reserve, 'reserve');
-    }
+    inc(reserveMap, row.reserve, 'reserve');
 
-    const homeName = normalizeTournamentName(row.homebase);
+    const homeName = reportedCardName(row.homebase);
     if (homeName) {
       const hk = `homebase:${homeName}`;
       homeMap.set(hk, (homeMap.get(hk) ?? 0) + 1);
@@ -380,7 +383,9 @@ export function parse2026DeckSectionRows(
   rows: unknown[][],
   sectionName: string,
 ): RegionalDeckRow[] {
-  const headerIndex = rows.findIndex((row) => String(row?.[0] ?? '').trim() === sectionName);
+  const headerIndex = rows.findIndex((row) => (
+    String(row?.[0] ?? '').trim() === sectionName && String(row?.[2] ?? '').trim() === 'Player'
+  ));
   if (headerIndex < 0) {
     throw new Error(`Missing 2026 deck section: ${sectionName}`);
   }

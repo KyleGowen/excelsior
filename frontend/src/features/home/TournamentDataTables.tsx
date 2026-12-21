@@ -18,6 +18,12 @@ import type {
 } from '../../lib/tournaments/types';
 
 export const seasonPerformance = seasonPerformanceData as SeasonCharacterPerformance;
+export const seasonThroughLabel = `Season One through ${new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(seasonPerformance.meta.throughDate))}`;
 
 type PerformanceSort = 'appearances' | 'win-rate' | 'name';
 
@@ -92,21 +98,26 @@ export function TournamentDeckLineups({ post }: TournamentDeckLineupsProps) {
   if (!activeEvent) return null;
   const activeLabel = eventTableLabel(activeEvent);
   const showEventTabs = post.events.length > 1;
+  const swissStandings = activeEvent.swissStandings;
+  const standingsByRank = new Map(swissStandings?.rows.map((row) => [row.rank, row]));
+  const reportedLineups = activeEvent.stats.deckRows.filter((deck) => deck.frontLine1 !== 'Unreported').length;
 
   return (
     <section className="tournament-data__section" aria-labelledby="tournament-lineups-title">
       <header className="tournament-data__section-head">
         <div>
-          <p className="tournament-data__eyebrow">Complete field</p>
           <h2 id="tournament-lineups-title">
-            {showEventTabs ? `${post.title} deck lists` : `${post.title} deck lineups`}
+            {swissStandings ? 'Standings & deck lineups' : `${post.title} ${showEventTabs ? 'deck lists' : 'deck lineups'}`}
           </h2>
         </div>
-        <p className="tournament-data__count">{activeEvent.stats.deckRows.length} decks</p>
+        <p className="tournament-data__count">
+          {swissStandings ? `${activeEvent.stats.meta.playerCount} players` : `${activeEvent.stats.deckRows.length} decks`}
+        </p>
       </header>
       <p className="tournament-data__description">
-        Every reported character combination, record, homebase, battleground, cataclysm, mission,
-        and event card. Regional and NAOL remain separate deck lists.
+        {swissStandings
+          ? `Swiss points and player names are from TopDeck. Event win–loss records and ${reportedLineups} reported lineups are from the Philadelphia workbook.`
+          : 'Every reported character combination, record, homebase, battleground, cataclysm, mission, and event card.'}
       </p>
       {showEventTabs ? (
         <div className="tournament-data__event-tabs" role="tablist" aria-label="Seattle deck lists">
@@ -143,7 +154,8 @@ export function TournamentDeckLineups({ post }: TournamentDeckLineupsProps) {
             <tr>
               <th scope="col">Place</th>
               <th scope="col">Player</th>
-              <th scope="col">Record</th>
+              {swissStandings ? <th scope="col">Swiss points</th> : null}
+              <th scope="col">{swissStandings ? 'Event W–L' : 'Record'}</th>
               <th scope="col">Front line 1</th>
               <th scope="col">Front line 2</th>
               <th scope="col">Front line 3</th>
@@ -162,6 +174,8 @@ export function TournamentDeckLineups({ post }: TournamentDeckLineupsProps) {
               const linkedDeck = placement
                 ? linkedDecks.get(`${activeEvent.id}:${placement}:${deck.player}`)
                 : undefined;
+              const standing = standingsByRank.get(deck.rank);
+              const playerName = standing?.player ?? deck.player;
 
               return (
                 <tr key={`${activeEvent.id}-${deck.rank}-${deck.player}`}>
@@ -173,10 +187,11 @@ export function TournamentDeckLineups({ post }: TournamentDeckLineupsProps) {
                         to={`/users/${linkedDeck.userId}/decks/${linkedDeck.deckId}?readonly=true`}
                         state={buildDeckEditorNavigateState(buildRegionalEventPath(post.id))}
                       >
-                        {deck.player}
+                        {playerName}
                       </Link>
-                    ) : deck.player}
+                    ) : playerName}
                   </th>
+                  {swissStandings ? <td className="tournament-data__number">{standing?.points ?? '—'}</td> : null}
                   <td className="tournament-data__record">{deck.wins}–{deck.losses}</td>
                   <td>{deck.frontLine1}</td>
                   <td>{deck.frontLine2}</td>
@@ -209,7 +224,7 @@ export function SeasonCharacterPerformanceTable() {
     <section className="tournament-data__section" aria-labelledby="season-performance-title">
       <header className="tournament-data__section-head tournament-data__section-head--controls">
         <div>
-          <p className="tournament-data__eyebrow">Season One through Seattle</p>
+          <p className="tournament-data__eyebrow">{seasonThroughLabel}</p>
           <h2 id="season-performance-title">Season 1 Character Performance</h2>
         </div>
         <label className="tournament-data__sort">
@@ -225,7 +240,7 @@ export function SeasonCharacterPerformanceTable() {
         </label>
       </header>
       <p className="tournament-data__description">
-        {seasonPerformance.meta.deckCount} decks across {seasonPerformance.meta.eventCount} events.
+        {seasonPerformance.meta.deckCount} entries across {seasonPerformance.meta.eventCount} events.
         Each deck’s full tournament record is applied to every character in its lineup.
       </p>
       <p className="tournament-data__scope-note">Season 0 regionals are not included.</p>
