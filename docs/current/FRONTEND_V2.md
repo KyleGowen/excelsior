@@ -143,9 +143,10 @@ and `src/constants/communityDecksUser.ts`.
 
 ## Tournament decks
 The Home "Tournament Winning Decks" rail is backed by `GET /api/v1/decks/tournament`, which
-returns the internal **`tournament_decks`** user's saved decks (`TOURNAMENT_DECKS_USER_ID`,
-exposed as `tournamentDecksUserId` in `/api/v1/config/app`), sorted by `updated_at`
-descending. Initial seed: `npm run seed:tournament-decks` after migration V280. Import
+returns the internal **`tournament_decks`** user's public Legal and Limited decks
+(`TOURNAMENT_DECKS_USER_ID`, exposed as `tournamentDecksUserId` in `/api/v1/config/app`),
+sorted by `updated_at` descending. Home displays them by event date and placement.
+Initial seed: `npm run seed:tournament-decks` after migration V280. Import
 additional decks via `npm run import:tournament-deck` or the
 `.cursor/skills/add-tournament-deck` skill. See
 [`frontend/src/features/home/TOURNAMENT_DECKS.md`](../../frontend/src/features/home/TOURNAMENT_DECKS.md)

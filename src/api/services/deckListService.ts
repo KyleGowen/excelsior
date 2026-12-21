@@ -7,6 +7,7 @@ export type DeckListOrderBy = 'created_at' | 'updated_at';
 
 export interface DeckListRepository {
   getDecksByUserId: (userId: string, orderBy?: DeckListOrderBy) => Promise<Deck[]>;
+  getPublicDecksByUserId: (userId: string) => Promise<Deck[]>;
   getPublicLegalDecksByUserId: (userId: string, orderBy?: DeckListOrderBy) => Promise<Deck[]>;
 }
 
@@ -33,7 +34,7 @@ export class DeckListService {
   async getTransformedTournamentListForUser(
     userId: string
   ): Promise<ReturnType<typeof transformDeckList>> {
-    const decks = await this.deckRepository.getPublicLegalDecksByUserId(userId, 'updated_at');
-    return transformDeckList(decks);
+    const decks = await this.deckRepository.getPublicDecksByUserId(userId);
+    return transformDeckList(decks.filter((deck) => deck.is_valid === true || deck.is_limited === true));
   }
 }

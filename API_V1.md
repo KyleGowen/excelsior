@@ -857,7 +857,7 @@ A read failure returns `503 FEATURED_DECKS_UNAVAILABLE`.
 
 **Request model:** none.
 
-**Response 200:** v1 envelope; `**data**` is the deck-list array (same tile shape as `GET /api/v1/decks`) for the **tournament pool**. The pool is backed by the internal **`tournament_decks`** user account (`tournamentDecksUserId` = `00000000-0000-0000-0000-000000000003`, also surfaced in `GET /api/v1/config/app`), sorted by `updated_at` descending. Only decks with **`is_private = false`** and **`is_valid = true`** are returned (Limited decks are included when legal). Unlisted or not-legal WIP decks are excluded from this rail but remain readable by direct URL. See [docs/current/FRONTEND_V2.md](docs/current/FRONTEND_V2.md) and `.cursor/skills/add-tournament-deck/SKILL.md` for importing decks.
+**Response 200:** v1 envelope; `**data**` is the deck-list array (same tile shape as `GET /api/v1/decks`) for the **tournament pool**. The pool is backed by the internal **`tournament_decks`** user account (`tournamentDecksUserId` = `00000000-0000-0000-0000-000000000003`, also surfaced in `GET /api/v1/config/app`), sorted by `updated_at` descending. A deck appears when **`is_private = false`** and either **`is_valid = true`** or **`is_limited = true`**. See [docs/current/FRONTEND_V2.md](docs/current/FRONTEND_V2.md) for importing decks.
 
 **Response 500:** v1 envelope — `errors` with code `**TOURNAMENT_DECKS_ERROR**`.
 
@@ -1136,7 +1136,7 @@ Read-only community feed, deck favorites, and public user profiles. These power 
 
 **Caching:** `GET /api/v1/community/decks`, `GET /api/v1/community/preconstructed-decks`, `GET /api/v1/users/:userId/public-decks`, and `GET /api/v1/decks/favorites` emit `Cache-Control: private, max-age=0, must-revalidate` and `Vary: Cookie` so CloudFront does not serve stale per-viewer favorite state after toggles. See [`docs/current/CLOUDFRONT_CDN.md`](docs/current/CLOUDFRONT_CDN.md).
 
-**Visibility rule:** only decks with `is_private = false` are ever returned by the community feed, search, public profiles, and favorites. Curated internal accounts (`community_decks` `…0002`, `tournament_decks` `…0003`) are **excluded** from the community feed/search (they have their own `GET /api/v1/decks/community` and `GET /api/v1/decks/tournament` rails). Those curated rails return only **`is_private = false` AND `is_valid = true`** decks (Limited allowed when legal).
+**Visibility rule:** only decks with `is_private = false` are ever returned by the community feed, search, public profiles, and favorites. Curated internal accounts (`community_decks` `…0002`, `tournament_decks` `…0003`) are **excluded** from the community feed/search (they have their own `GET /api/v1/decks/community` and `GET /api/v1/decks/tournament` rails). The curated community rail requires public, Legal decks. The tournament rail includes public decks marked Legal or Limited.
 
 > **Naming:** `GET /api/v1/community/decks` (this section, user-submitted public feed) is distinct from `GET /api/v1/decks/community` (the curated `community_decks` account rail used by Home).
 

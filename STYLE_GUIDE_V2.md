@@ -635,8 +635,9 @@ The PAX Unplugged Regional Recap tile links to the event and shows the centered,
 
 Below Recent Updates and the Seattle Weekend preview, deck rails appear in this order:
 **Community Decks**, **Tournament Winning Decks**, then **Preconstructed Decks**. All use the
-shared compact `DeckTile` rail sizing. The Tournament Winning Decks rail groups decks by
-tournament, newest event first, with each tournament’s best finish first. The Preconstructed rail flattens official decks in
+shared compact `DeckTile` rail sizing. The Tournament Winning Decks rail groups public Legal
+and Limited decks by tournament, newest event first, with each tournament’s best finish first.
+Limited decks show the standard **Limited** badge. The Preconstructed rail flattens official decks in
 newest-first release-set order, excludes featured upgrades, suppresses owner/date/legality
 metadata, and links View All to `/community#preconstructed`.
 

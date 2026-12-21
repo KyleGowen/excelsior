@@ -76,14 +76,12 @@ describe('GET /api/v1/decks/tournament', () => {
     expect(res.body.success).toBe(true);
     expect(Array.isArray(res.body.data)).toBe(true);
 
-    const tournamentDecks = res.body.data.filter(
-      (d: { metadata: { userId: string } }) => d.metadata.userId === TOURNAMENT_DECKS_USER_ID
-    );
+    const tournamentDecks = res.body.data;
     expect(tournamentDecks.length).toBeGreaterThan(0);
     for (const deck of tournamentDecks) {
       expect(deck.metadata.userId).toBe(TOURNAMENT_DECKS_USER_ID);
       expect(deck.metadata.is_private).toBe(false);
-      expect(deck.metadata.is_valid).toBe(true);
+      expect(deck.metadata.is_valid || deck.metadata.is_limited).toBe(true);
     }
 
     const ids = tournamentDecks.map((d: { metadata: { id: string } }) => d.metadata.id);
@@ -98,57 +96,50 @@ describe('GET /api/v1/decks/tournament', () => {
     createdDeckIds.length = 0;
   });
 
-  it('excludes private and not-legal tournament_decks decks from the rail', async () => {
+  it('returns published Limited decks and keeps private decks and public invalid standard decks out', async () => {
     const { DataSourceConfig } = await import('../../src/config/DataSourceConfig');
     const deckRepository = DataSourceConfig.getInstance().getDeckRepository();
     const pool = DataSourceConfig.getInstance().getPool();
 
-    const publicLegal = await deckRepository.createDeck(
-      TOURNAMENT_DECKS_USER_ID,
-      `IT Tournament Public Legal ${Date.now()}`,
-      'visible'
-    );
-    createdDeckIds.push(publicLegal.id);
-    integrationTestUtils.trackTestDeck(publicLegal.id);
-    await markPublicLegal(publicLegal.id);
-
-    const privateDeck = await deckRepository.createDeck(
-      TOURNAMENT_DECKS_USER_ID,
-      `IT Tournament Private ${Date.now()}`,
-      'hidden private'
-    );
-    createdDeckIds.push(privateDeck.id);
-    integrationTestUtils.trackTestDeck(privateDeck.id);
-    await pool.query(
-      `UPDATE decks SET is_private = true, is_valid = true WHERE id = $1`,
-      [privateDeck.id]
-    );
-
-    const notLegal = await deckRepository.createDeck(
-      TOURNAMENT_DECKS_USER_ID,
-      `IT Tournament Not Legal ${Date.now()}`,
-      'hidden not legal'
-    );
-    createdDeckIds.push(notLegal.id);
-    integrationTestUtils.trackTestDeck(notLegal.id);
-    await pool.query(
-      `UPDATE decks SET is_private = false, is_valid = false WHERE id = $1`,
-      [notLegal.id]
-    );
+    const fixtures = [
+      { name: 'Public Legal', is_private: false, is_valid: true, is_limited: false, visible: true },
+      { name: 'Public Limited', is_private: false, is_valid: false, is_limited: true, visible: true },
+      { name: 'Private Legal', is_private: true, is_valid: true, is_limited: false, visible: false },
+      { name: 'Private Limited', is_private: true, is_valid: false, is_limited: true, visible: false },
+      { name: 'Public Invalid', is_private: false, is_valid: false, is_limited: false, visible: false },
+    ];
+    const expected = new Map<string, (typeof fixtures)[number]>();
+    for (const fixture of fixtures) {
+      const deck = await deckRepository.createDeck(
+        TOURNAMENT_DECKS_USER_ID,
+        `IT Tournament ${fixture.name} ${Date.now()}`,
+        ''
+      );
+      createdDeckIds.push(deck.id);
+      integrationTestUtils.trackTestDeck(deck.id);
+      expected.set(deck.id, fixture);
+      await pool.query(
+        'UPDATE decks SET is_private = $2, is_valid = $3, is_limited = $4 WHERE id = $1',
+        [deck.id, fixture.is_private, fixture.is_valid, fixture.is_limited]
+      );
+    }
 
     const res = await request(app)
       .get('/api/v1/decks/tournament')
       .set('Cookie', authCookie)
       .expect(200);
 
-    const ids = res.body.data.map((d: { metadata: { id: string } }) => d.metadata.id);
-    expect(ids).toContain(publicLegal.id);
-    expect(ids).not.toContain(privateDeck.id);
-    expect(ids).not.toContain(notLegal.id);
-
-    await deckRepository.deleteDeck(publicLegal.id);
-    await deckRepository.deleteDeck(privateDeck.id);
-    await deckRepository.deleteDeck(notLegal.id);
-    createdDeckIds.length = 0;
+    for (const [id, fixture] of expected) {
+      const item = res.body.data.find((deck: { metadata: { id: string } }) => deck.metadata.id === id);
+      if (fixture.visible) {
+        expect(item?.metadata).toMatchObject({
+          is_private: false,
+          is_valid: fixture.is_valid,
+          is_limited: fixture.is_limited,
+        });
+      } else {
+        expect(item).toBeUndefined();
+      }
+    }
   });
 });

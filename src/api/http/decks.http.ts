@@ -141,7 +141,8 @@ export function registerDecksV1HttpRoutes(router: Router, deps: DecksV1HttpDeps)
   });
 
   /**
-   * Tournament deck pool. Returns the tournament_decks account's public, legal decks,
+   * Tournament deck pool. Returns the tournament_decks account's public decks
+   * that are legal or marked Limited,
    * sorted by updated_at descending. Registered before `/decks/:id` so the
    * literal `tournament` segment is not captured as an id.
    */
