@@ -337,10 +337,11 @@ jobs:
       uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       with:
         fetch-depth: 1
-        # The SPA imports shared evaluation inputs, metrics, and DTO types.
+        # The SPA imports shared evaluation inputs, search syntax, metrics, and DTO types.
         sparse-checkout: |
           frontend
           src/constants
+          src/search
           src/services/deck-evaluation
           src/services/deck-candidates
           src/services/deck-validation
