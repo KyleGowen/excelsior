@@ -14,6 +14,10 @@ import type {
 import { comparePrizePackNumbers, compareSetThenSetNumber, isSkyboundPrizePackPrinting, parseSetNumber } from './catalogSetSort';
 import { isFoilCard } from './foilCatalog';
 import { compareAlphabetically } from '../sort/alphabetical';
+import {
+  matchesSearch, matchesSearchTerm, normalizeSearchText, parseKeywordSearch,
+  type SearchExpression, type SearchTerm,
+} from '../../../../src/search/keywordSearch';
 
 export const ANY_CHARACTER_SPECIALS_TAB = 'any-character-specials' as const;
 export const ADD_CARDS_ANY_CHARACTER_SPECIALS_TAB = ANY_CHARACTER_SPECIALS_TAB;
@@ -482,49 +486,45 @@ function cardSearchTextFields(card: Partial<CatalogCard>): string[] {
   return DBV_SEARCH_TEXT_FIELDS.map((key) => String(card[key] ?? '').trim()).filter(Boolean);
 }
 
-/** Lowercase search text across name, linked character/location, mission set, and card text/abilities. */
-export function cardSearchHaystack(card: Partial<CatalogCard> | null | undefined): string {
-  if (!card) return '';
-  if (card.presentation) return card.presentation.searchText;
-  return [
-    cardDisplayName(card),
-    cardCharacterName(card),
-    ...cardSearchTextFields(card),
-  ]
-    .join(' ')
-    .toLowerCase();
-}
-
-/** Split search query into foil keyword flag and remaining text tokens. */
-export function parseSearchTokens(query: string): { textQuery: string; requireFoil: boolean } {
-  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const requireFoil = tokens.includes('foil');
-  const textQuery = tokens.filter((t) => t !== 'foil').join(' ');
-  return { textQuery, requireFoil };
-}
-
 function normalizeArtistSearch(text: string): string {
-  return text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  return normalizeSearchText(text).normalize('NFD').replace(/\p{M}/gu, '');
 }
 
-export function cardMatchesArtist(
-  card: Partial<CatalogCard> | null | undefined,
-  query: string,
-): boolean {
-  if (!card?.artist) return false;
-  const term = normalizeArtistSearch(query);
-  return term.length > 0 && normalizeArtistSearch(card.artist).includes(term);
+const artistTerms = new WeakMap<SearchTerm, SearchTerm>();
+
+function artistSearchTerm(term: SearchTerm): SearchTerm {
+  const existing = artistTerms.get(term);
+  if (existing) return existing;
+  const normalized = { ...term, value: normalizeArtistSearch(term.value) };
+  artistTerms.set(term, normalized);
+  return normalized;
 }
 
-export function cardMatchesSearchQuery(
-  card: Partial<CatalogCard> | null | undefined,
-  query: string,
-): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  const { textQuery, requireFoil } = parseSearchTokens(q);
-  if (requireFoil && !isFoilCard(card)) return false;
-  if (!textQuery) return true;
-  if (card && isSkyboundPrizePackPrinting(card) && textQuery === String(card.set_number).toLowerCase()) return true;
-  return cardSearchHaystack(card).includes(textQuery) || cardMatchesArtist(card, textQuery);
+export function createCardSearchPredicate(query: SearchExpression | string | null) {
+  const parsed = typeof query === 'string' ? parseKeywordSearch(query) : { expression: query };
+  if ('error' in parsed) return () => false;
+  const { expression } = parsed;
+  if (!expression) return () => true;
+
+  return (card: Partial<CatalogCard> | null | undefined): boolean => {
+    if (!card) return false;
+    const fields = [
+      cardDisplayName(card),
+      cardCharacterName(card),
+      ...cardSearchTextFields(card),
+      ...(card.presentation?.searchAliases ?? []),
+      ...(isSkyboundPrizePackPrinting(card) ? [String(card.set_number)] : []),
+    ].map(normalizeSearchText).filter(Boolean);
+    const artist = card.artist ? normalizeArtistSearch(card.artist) : '';
+    return matchesSearch(expression, (term) => {
+      if (term.kind === 'term' && term.value === 'foil') return isFoilCard(card);
+      const folded = artistSearchTerm(term);
+      return fields.some((field) => matchesSearchTerm(field, term)) ||
+        (Boolean(artist && folded.value) && matchesSearchTerm(artist, folded));
+    });
+  };
+}
+
+export function cardMatchesSearchQuery(card: Partial<CatalogCard>, query: string): boolean {
+  return createCardSearchPredicate(query)(card);
 }

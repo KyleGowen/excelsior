@@ -1,3 +1,5 @@
+import { KeywordSearchField } from '../../components/KeywordSearchField/KeywordSearchField';
+import { useKeywordSearch } from '../../lib/search/useKeywordSearch';
 import { useOptionalModuleHost } from '../../modules/ModuleHost';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -7,6 +9,7 @@ import {
   ADD_CARDS_TAB_ORDER,
   ADD_CARDS_TYPE_TABS,
   CATALOG_TYPES,
+  createCardSearchPredicate,
   CATALOG_TYPE_BY_SLUG,
   addCardsCatalogTypeForTab,
   cardDisplayName,
@@ -87,15 +90,6 @@ const STACKS_SEARCH_PLACEHOLDER = 'Search characters or artists…';
 const ADD_CARDS_SEARCH_ARIA_LABEL = 'Search cards to add';
 const STACKS_SEARCH_ARIA_LABEL = 'Search characters or artists';
 const EMPTY_CHARACTER_SLOT_COUNT = 4;
-
-function useDebounced<T>(value: T, delay = 250): T {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return v;
-}
 
 export interface AddCardsPanelProps {
   open: boolean;
@@ -300,12 +294,12 @@ export function AddCardsPanel({
   const addCardsRef = useRef<HTMLDivElement>(null);
   const typeTabsRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<CatalogTabSelection>('all');
-  const [search, setSearch] = useState('');
+  const search = useKeywordSearch();
   const [setFilter, setSetFilter] = useState('');
   const [hideUnusables, setHideUnusables] = useState(false);
   const [page, setPage] = useState(1);
   const [hoveredCard, setHoveredCard] = useState<HoveredAddCard | null>(null);
-  const debouncedSearch = useDebounced(search);
+  const debouncedSearch = search.applied.expression;
 
   const isAllTab = tab === 'all';
   const isStacksTab = tab === 'stacks';
@@ -407,6 +401,7 @@ export function AddCardsPanel({
 
   const { cardsByType, variantLookupByType } = useMemo(() => {
     const variantLookupByType = new Map<CatalogType, Map<string, string[]>>();
+    const matches = debouncedSearch ? createCardSearchPredicate(debouncedSearch) : undefined;
 
     if (isStacksTab) {
       const charactersRaw = stackCatalogQueries[0]?.data ?? [];
@@ -418,21 +413,21 @@ export function AddCardsPanel({
         'characters',
         foilLookup.foilToBase,
         setFilter || undefined,
-        debouncedSearch,
+        matches,
       );
       const specials = prepareAddCardsCatalogList(
         specialsRaw,
         'special-cards',
         foilLookup.foilToBase,
         setFilter || undefined,
-        debouncedSearch,
+        matches,
       );
       const advancedUniverse = prepareAddCardsCatalogList(
         uaRaw,
         'advanced-universe',
         foilLookup.foilToBase,
         setFilter || undefined,
-        debouncedSearch,
+        matches,
       );
 
       variantLookupByType.set('characters', characters.variantIdsByRepresentative);
@@ -459,7 +454,7 @@ export function AddCardsPanel({
           meta.type,
           foilLookup.foilToBase,
           setFilter || undefined,
-          debouncedSearch,
+          matches,
         );
         dedupedByType[meta.type] = prepared.cards;
         variantLookupByType.set(meta.type, prepared.variantIdsByRepresentative);
@@ -473,7 +468,7 @@ export function AddCardsPanel({
         activeType,
         foilLookup.foilToBase,
         setFilter || undefined,
-        debouncedSearch,
+        matches,
       );
       variantLookupByType.set(activeType, prepared.variantIdsByRepresentative);
       return {
@@ -585,9 +580,7 @@ export function AddCardsPanel({
 
   const filteredMissionSets = useMemo(
     () =>
-      filterMissionSetsWithOptions(missionSets, filterOptions, {
-        missionSetNameSearch: true,
-      }),
+      filterMissionSetsWithOptions(missionSets, filterOptions),
     [missionSets, filterOptions],
   );
 
@@ -806,16 +799,12 @@ export function AddCardsPanel({
         </aside>
 
         <div className="add-cards" ref={addCardsRef} onPointerLeave={clearHoverCard} aria-busy={candidateEvaluation.pending}>
-          <div className="add-cards__search">
-            <IconSearch className="add-cards__search-icon" />
-            <input
-              type="search"
-              placeholder={isStacksTab ? STACKS_SEARCH_PLACEHOLDER : ADD_CARDS_SEARCH_PLACEHOLDER}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label={isStacksTab ? STACKS_SEARCH_ARIA_LABEL : ADD_CARDS_SEARCH_ARIA_LABEL}
-            />
-          </div>
+          <KeywordSearchField
+            className="add-cards__search"
+            label={isStacksTab ? STACKS_SEARCH_ARIA_LABEL : ADD_CARDS_SEARCH_ARIA_LABEL}
+            placeholder={isStacksTab ? STACKS_SEARCH_PLACEHOLDER : ADD_CARDS_SEARCH_PLACEHOLDER}
+            search={search}
+          />
           <div className="add-cards__types" ref={typeTabsRef} role="tablist" aria-label="Card types">
             {ADD_CARDS_TYPE_TABS.map((meta) => (
               <button

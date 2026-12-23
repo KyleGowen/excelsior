@@ -1,5 +1,4 @@
 import type { CatalogCard, CatalogType } from '../api/types';
-import { cardMatchesArtist } from './catalogTypeMap';
 import { dedupeFoilCatalogCards, type FoilCardMapLookup } from './foilCatalog';
 
 export interface DefaultCatalogCardsResult {
@@ -20,13 +19,13 @@ export function resolveDefaultCardForDeckAdd(card:CatalogCard,_catalogType:Catal
 }
 
 /**
- * One row per logical card, preferring printings by the searched artist when applicable.
+ * One row per logical card, preferring matching printings when applicable.
  */
 export function dedupeToDefaultCatalogCards(
   cards: CatalogCard[],
   catalogType: CatalogType,
   preferredSet?: string,
-  artistQuery?: string,
+  matchesSearch?: (card: CatalogCard) => boolean,
 ): DefaultCatalogCardsResult {
   const groups = new Map<string, CatalogCard[]>();
 
@@ -45,10 +44,10 @@ export function dedupeToDefaultCatalogCards(
   const variantIdsByRepresentative = new Map<string, string[]>();
 
   for (const group of groups.values()) {
-    const artistMatches = artistQuery
-      ? group.filter((card) => (!preferredSet || card.set === preferredSet) && cardMatchesArtist(card, artistQuery))
+    const searchMatches = matchesSearch
+      ? group.filter((card) => (!preferredSet || card.set === preferredSet) && matchesSearch(card))
       : [];
-    const candidates = artistMatches.length > 0 ? artistMatches : group;
+    const candidates = searchMatches.length > 0 ? searchMatches : group;
     const representative = pickDefaultRepresentative(candidates, catalogType, preferredSet);
     const variantIds = group.map((c) => c.id);
     result.push(representative);
@@ -66,10 +65,16 @@ export function prepareAddCardsCatalogList(
   catalogType: CatalogType,
   foilToBase: Map<string, string>,
   preferredSet?: string,
-  artistQuery?: string,
+  matchesSearch?: (card: CatalogCard) => boolean,
 ): DefaultCatalogCardsResult {
   const foilDeduped = dedupeFoilCatalogCards(cards, foilToBase);
-  return dedupeToDefaultCatalogCards(foilDeduped, catalogType, preferredSet, artistQuery);
+  if (!matchesSearch) return dedupeToDefaultCatalogCards(foilDeduped, catalogType, preferredSet);
+
+  const matching = dedupeFoilCatalogCards(cards.filter(matchesSearch), foilToBase);
+  const matchingIds = new Set(matching.map((card) => card.id));
+  const visibleIds = new Set(foilDeduped.map((card) => card.id));
+  const candidates = cards.filter((card) => visibleIds.has(card.id) || matchingIds.has(card.id));
+  return dedupeToDefaultCatalogCards(candidates, catalogType, preferredSet, (card) => matchingIds.has(card.id));
 }
 
 /** Sum deck quantities for any variant id in the representative's group. */

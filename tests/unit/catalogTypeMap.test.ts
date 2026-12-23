@@ -11,7 +11,6 @@ import {
   cardMatchesSearchQuery,
   compareCatalogCards,
   dbvCatalogTypeForTab,
-  parseSearchTokens,
 } from '../../frontend/src/lib/catalog/catalogTypeMap';
 
 describe('cardMatchesSearchQuery artist credit', () => {
@@ -41,11 +40,13 @@ describe('cardMatchesSearchQuery foil keyword', () => {
     is_foil: false,
   };
 
-  it('parseSearchTokens detects foil keyword and strips it', () => {
-    expect(parseSearchTokens('foil')).toEqual({ textQuery: '', requireFoil: true });
-    expect(parseSearchTokens('foil tarzan')).toEqual({ textQuery: 'tarzan', requireFoil: true });
-    expect(parseSearchTokens('tarzan foil')).toEqual({ textQuery: 'tarzan', requireFoil: true });
-    expect(parseSearchTokens('tarzan')).toEqual({ textQuery: 'tarzan', requireFoil: false });
+  it('evaluates foil within its own branch and lets quoting search for the literal word', () => {
+    const nonFoil = { ...baseCard, card_text: 'Avoid an attack with a foil card.' };
+    expect(cardMatchesSearchQuery(nonFoil, '(foil tarzan) | avoid')).toBe(true);
+    expect(cardMatchesSearchQuery(nonFoil, 'tarzan -foil')).toBe(true);
+    expect(cardMatchesSearchQuery(foilCard, 'tarzan -foil')).toBe(false);
+    expect(cardMatchesSearchQuery(nonFoil, '"foil"')).toBe(true);
+    expect(cardMatchesSearchQuery(foilCard, '"foil"')).toBe(false);
   });
 
   it('matches all foil cards when query is foil only', () => {
@@ -79,6 +80,21 @@ describe('cardMatchesSearchQuery foil keyword', () => {
     expect(cardMatchesSearchQuery(mission, 'cthul')).toBe(true);
     expect(cardMatchesSearchQuery(event, 'CALL OF CTHULHU')).toBe(true);
     expect(cardMatchesSearchQuery(mission, 'king of the jungle')).toBe(false);
+  });
+});
+
+describe('catalog keyword expressions', () => {
+  const special: CatalogCard = {
+    id: 'special', card_name: 'Dotar Sojat', character_name: 'John Carter of Mars',
+    card_effect: 'Teammate may avoid 1 attack.', artist: 'M. Ordoñez',
+  };
+
+  it('combines terms across card text, linked name, and artist', () => {
+    expect(cardMatchesSearchQuery(special, 'avoid teammate')).toBe(true);
+    expect(cardMatchesSearchQuery(special, '"John Carter" & avoid ordonez')).toBe(true);
+    expect(cardMatchesSearchQuery(special, '"teammate avoid"')).toBe(false);
+    expect(cardMatchesSearchQuery(special, '“teammate may avoid”')).toBe(true);
+    expect(cardMatchesSearchQuery(special, '"mars teammate"')).toBe(false);
   });
 });
 
@@ -140,8 +156,8 @@ describe('cardMatchesSearchQuery printed card typo', () => {
   );
 
   it('keeps the alias specific to the Skybound Hidden Danger printing', () => {
-    expect(matches({ ...hiddenDanger, card_name: 'Hershel Greene' }, 'The Green Farm')).toBe(false);
-    expect(matches({ ...hiddenDanger, set_number: '380' }, 'The Green Farm')).toBe(false);
+    expect(matches({ ...hiddenDanger, card_name: 'Hershel Greene' }, '"The Green Farm"')).toBe(false);
+    expect(matches({ ...hiddenDanger, set_number: '380' }, '"The Green Farm"')).toBe(false);
     expect(matches(hiddenDanger, 'Hidden Danger')).toBe(true);
   });
 });

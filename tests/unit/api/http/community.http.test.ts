@@ -68,6 +68,32 @@ describe('community.http cache headers', () => {
     expect(communityService.getCommunityDecks).toHaveBeenCalledWith('user-1', undefined);
   });
 
+  it('opts into parsed keyword expressions while keeping the legacy call shape', async () => {
+    const communityService = stubCommunityService();
+    const app = buildApp({ communityService, authenticateUser: passAuth, optionalAuth: optionalNoUser });
+    const search = 'combat & "atom eve"';
+    await request(app).get('/community/decks').query({ search }).expect(200);
+    expect(communityService.getCommunityDecks).toHaveBeenLastCalledWith(null, search);
+
+    await request(app).get('/community/decks').query({ search, searchMode: 'keywords' }).expect(200);
+    expect(communityService.getCommunityDecks).toHaveBeenLastCalledWith(null, search, {
+      kind: 'and', operands: [{ kind: 'term', value: 'combat' }, { kind: 'phrase', value: 'atom eve' }],
+    });
+  });
+
+  it.each([
+    [{ search: '"combat', searchMode: 'keywords' }, 'search'],
+    [{ search: 'a'.repeat(201), searchMode: 'keywords' }, 'search'],
+    [{ search: ['a', 'b'], searchMode: 'keywords' }, 'search'],
+    [{ search: 'combat', searchMode: 'other' }, 'searchMode'],
+  ])('validates keyword requests before invoking the service', async (query, field) => {
+    const communityService = stubCommunityService();
+    const app = buildApp({ communityService, authenticateUser: passAuth, optionalAuth: optionalNoUser });
+    const response = await request(app).get('/community/decks').query(query).expect(400);
+    expect(response.body.errors).toEqual([{ code: 'VALIDATION_ERROR', field, message: expect.any(String) }]);
+    expect(communityService.getCommunityDecks).not.toHaveBeenCalled();
+  });
+
   it('GET /community/preconstructed-decks returns grouped decks with private cache headers', async () => {
     const groups = [{
       setCode: 'SKY',

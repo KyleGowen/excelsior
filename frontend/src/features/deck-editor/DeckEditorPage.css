@@ -695,19 +695,7 @@
   min-height: 0;
 }
 .add-cards__search {
-  position: relative;
-  display: flex;
-  align-items: center;
   flex-shrink: 0;
-}
-.add-cards__search-icon {
-  position: absolute;
-  left: 14px;
-  color: var(--color-text-dim);
-  pointer-events: none;
-}
-.add-cards__search input {
-  padding-left: 42px;
 }
 .add-cards__types {
   display: flex;

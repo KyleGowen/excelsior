@@ -3,6 +3,9 @@ import { refreshDeckPreviewMetadata } from './deck-metadata';
 import { Deck, DeckCard, PreconstructedDeckRecord } from '../../types';
 import { invalidateUserDeckListCache, type DeckRepositoryContext } from './context';
 
+import type { CommunityDeckSearchOptions } from '../../repository/DeckRepository';
+import { escapeSearchRegex, type SearchExpression } from '../../search/keywordSearch';
+
 /** Deck row from SELECT * FROM decks */
 type DeckRow = Record<string, unknown>;
 
@@ -719,6 +722,31 @@ export async function getCommunityFeedDecks(
   }
 }
 
+const COMMUNITY_SEARCH_FIELDS = ['d.name', 'owner.username', 'c1.name', 'c2.name', 'c3.name', 'c4.name', 'rc.name', 'l.name'];
+
+function communityKeywordPredicate(expression: SearchExpression, parameters: unknown[]): string {
+  switch (expression.kind) {
+    case 'not': return `NOT (${communityKeywordPredicate(expression.operand, parameters)})`;
+    case 'and':
+    case 'or': {
+      const operator = expression.kind === 'and' ? ' AND ' : ' OR ';
+      return `(${expression.operands.map((operand) => communityKeywordPredicate(operand, parameters)).join(operator)})`;
+    }
+    case 'term':
+    case 'phrase': {
+      const phrase = expression.kind === 'phrase';
+      const boundary = '[^[:alnum:]_]';
+      parameters.push(phrase
+        ? `(^|${boundary})${escapeSearchRegex(expression.value)}($|${boundary})`
+        : expression.value);
+      const parameter = `$${parameters.length}::text`;
+      const field = "lower(btrim(regexp_replace(translate(value, '‘’', repeat(chr(39), 2)), '[[:space:]]+', ' ', 'g')))";
+      const match = phrase ? `${field} ~ ${parameter}` : `strpos(${field}, ${parameter}) > 0`;
+      return `EXISTS (SELECT 1 FROM unnest(ARRAY[${COMMUNITY_SEARCH_FIELDS.join(', ')}]) AS fields(value) WHERE ${match})`;
+    }
+  }
+}
+
 /**
  * Community search: same public/legal/non-limited pool, filtered to decks whose
  * title, owner's username, any-of-4 character, reserve character, or location
@@ -726,23 +754,27 @@ export async function getCommunityFeedDecks(
  */
 export async function searchCommunityDecks(
   ctx: DeckRepositoryContext,
-  opts: { search: string; limit?: number; excludeUserIds?: string[] }
+  opts: CommunityDeckSearchOptions,
 ): Promise<Deck[]> {
   const client = await ctx.pool.connect();
   try {
+    const parameters: unknown[] = [opts.excludeUserIds ?? []];
+    const predicate = opts.expression
+      ? communityKeywordPredicate(opts.expression, parameters)
+      : `(${COMMUNITY_SEARCH_FIELDS.map((field) => `${field} ILIKE $2`).join(' OR ')})`;
+    if (!opts.expression) parameters.push(`%${opts.search}%`);
     const sql = buildDeckListSelectSql({
       extraJoins:
         'LEFT JOIN characters rc ON d.reserve_character::uuid = rc.id ' +
         'JOIN users owner ON d.user_id = owner.id',
       where:
         'd.is_private = false AND d.is_valid = true AND d.is_limited = false AND d.user_id <> ALL($1::uuid[]) ' +
-        'AND (d.name ILIKE $2 OR owner.username ILIKE $2 OR c1.name ILIKE $2 OR c2.name ILIKE $2 OR c3.name ILIKE $2 OR c4.name ILIKE $2 OR rc.name ILIKE $2 OR l.name ILIKE $2)',
+        `AND (${predicate})`,
       orderBy: 'd.updated_at DESC',
       limit: opts.limit ?? 50,
     });
-    const pattern = `%${opts.search}%`;
-    // SQL fragments are fixed; user input is bound ($1 array, $2 ILIKE pattern).
-    const result = await client.query(sql, [opts.excludeUserIds ?? [], pattern]); // nosemgrep: pg-sql-template-interpolation
+    // The parsed expression selects fixed SQL operators and columns. All search text is bound.
+    const result = await client.query(sql, parameters); // nosemgrep: pg-sql-template-interpolation
     return (result.rows as DeckListRow[]).map(mapDeckRowToListDeck);
   } finally {
     client.release();

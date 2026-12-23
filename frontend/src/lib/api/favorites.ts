@@ -29,7 +29,7 @@ function removeFavorite(deckId: string): Promise<{ deckId: string; isFavorited: 
 
 /** Community feed. With `search`, filters by deck, owner, character, or location name; otherwise 20 most recent. */
 function fetchCommunityFeed(search?: string): Promise<DeckListItem[]> {
-  const q = search && search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+  const q = search?.trim() ? `?${new URLSearchParams({ search: search.trim(), searchMode: 'keywords' })}` : '';
   return api.get<DeckListItem[]>(`/api/v1/community/decks${q}`);
 }
 

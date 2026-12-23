@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, searchForWorkspaceRoot, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { fileURLToPath, URL } from 'node:url';
@@ -39,6 +39,12 @@ export default defineConfig(({ mode }) => ({
     },
   },
   server: {
+    fs: {
+      allow: [
+        searchForWorkspaceRoot(fileURLToPath(new URL('.', import.meta.url))),
+        fileURLToPath(new URL('../src/search', import.meta.url)),
+      ],
+    },
     port: 5173,
     // Bind 0.0.0.0 so other devices on the LAN can reach the dev SPA.
     // API traffic still proxies to localhost:8085 on this machine.

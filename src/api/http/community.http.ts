@@ -3,6 +3,7 @@ import type { CommunityService } from '../services/communityService';
 import { setPrivateUserCacheHeaders } from './privateUserCache';
 import { sendV1Json, sendV1Success } from './v1Envelope';
 import { PublicUserProfileParams } from './models/users/PublicUserProfileParams';
+import { parseCommunityDeckSearchQuery } from './models/community/CommunityDeckSearchQuery';
 
 export interface CommunityV1HttpDeps {
   communityService: CommunityService;
@@ -98,11 +99,16 @@ export function registerCommunityV1HttpRoutes(router: Router, deps: CommunityV1H
 
   // Community feed (?search= filters by deck, owner, character, or location name). Guest-viewable.
   router.get('/community/decks', deps.optionalAuth, async (req, res) => {
+    const search = parseCommunityDeckSearchQuery(req.query);
+    if ('error' in search) {
+      sendV1Json(res, 400, null, [{ code: 'VALIDATION_ERROR', field: search.field, message: search.error }]);
+      return;
+    }
     try {
       const viewerId = req.user?.id ?? null;
-      const searchRaw = req.query.search;
-      const search = typeof searchRaw === 'string' ? searchRaw : undefined;
-      const data = await deps.communityService.getCommunityDecks(viewerId, search);
+      const data = search.expression
+        ? await deps.communityService.getCommunityDecks(viewerId, search.search, search.expression)
+        : await deps.communityService.getCommunityDecks(viewerId, search.search);
       setPrivateUserCacheHeaders(res);
       sendV1Success(res, data);
     } catch (error) {

@@ -1,7 +1,7 @@
 import type { CatalogCard, CatalogType } from '../../lib/api/types';
 import {
   CATALOG_TYPES,
-  cardMatchesSearchQuery,
+  createCardSearchPredicate,
   compareCatalogCards,
   isLandscapeCatalogType,
   type CatalogTypeMeta,
@@ -59,8 +59,7 @@ export function filterAndSortTypeCards(
   catalogType: CatalogType,
   searchQuery: string,
 ): CatalogCard[] {
-  const q = searchQuery.trim();
-  const result = cards.filter((c) => cardMatchesSearchQuery(c, q));
+  const result = cards.filter(createCardSearchPredicate(searchQuery));
   result.sort((a, b) => compareCatalogCards(a, b, catalogType));
   return result;
 }
@@ -73,12 +72,12 @@ export function buildAddCardsSections(
   cardsByType: Partial<Record<CatalogType, CatalogCard[]>>,
   searchQuery: string,
 ): AddCardsSection[] {
-  const q = searchQuery.trim();
+  const matches = createCardSearchPredicate(searchQuery);
   const sections: AddCardsSection[] = [];
 
   for (const meta of CATALOG_TYPES) {
     const raw = cardsByType[meta.type] ?? [];
-    const filtered = raw.filter((c) => cardMatchesSearchQuery(c, q));
+    const filtered = raw.filter(matches);
     if (filtered.length === 0) continue;
     filtered.sort((a, b) => compareCatalogCards(a, b, meta.type));
     sections.push({ meta, cards: filtered });

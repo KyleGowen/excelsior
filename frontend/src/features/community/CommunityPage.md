@@ -20,7 +20,7 @@ collection at a time; only the active tab's deck grid is shown.
 
    decks, usernames, characters, or locations") appears in the toolbar when this tab is active; it calls
 
-   `/community/decks?search=` and replaces the recent list with name matches across
+   `/community/decks?search=…&searchMode=keywords` and replaces the recent list with keyword matches across
 
    deck titles, owner usernames, characters (slots 1–4 + reserve), and location.
 
