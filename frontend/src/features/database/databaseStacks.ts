@@ -133,8 +133,8 @@ export function databaseStacks(options: StackOptions): DatabaseStack[] {
     if (expression) {
       const found = cards.filter(matches);
       if (!found.length) continue;
-      // A linked owner alone should not light up every card in a name search.
-      const direct = found.filter((c) => group.includes(c) ||
+      // Only Specials suppress owner-only hits. Advanced Universe cards match their printed character.
+      const direct = found.filter((c) => !linked.includes(c) ||
         matches({ ...c, character: '', character_name: '' }));
       const evidence = direct.length ? direct : found;
       if (terms.length) {

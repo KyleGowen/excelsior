@@ -56,8 +56,28 @@ describe('Linked database stacks', () => {
     expect(glenn.specials).toHaveLength(2);
     expect([...glenn.hits]).toEqual(['u']);
     expect(glenn.reason).toEqual({ before: '', match: 'First teammate', after: ' must attack.' });
-    expect([...find('Glenn', { advancedUniverse })[0].hits]).toEqual(['g']);
+    expect([...find('Glenn', { advancedUniverse })[0].hits]).toEqual(['g', 'u']);
     expect(find('Generic OR Unlinked', { advancedUniverse })).toHaveLength(0);
+  });
+
+  it('highlights both Rick Grimes Advanced Universe cards by owner and only the matching card by title or text', () => {
+    const rick = {
+      characters: [{ id: 'rick', name: 'Rick Grimes' }],
+      specials: [
+        { id: 'morgan', character: 'Rick Grimes', name: 'Morgan Jones', card_effect: 'Shift an attack to Rick.' },
+        { id: 'riot', character: 'Rick Grimes', name: 'Riot Gear', card_effect: 'Avoid 1 attack.' },
+      ],
+      advancedUniverse: [
+        { id: 'caliber', character: 'Rick Grimes', name: '.45 Caliber' },
+        { id: 'team', character_name: 'Rick Grimes', name: 'Teamwork', card_description: 'First teammate must attack.' },
+      ],
+    };
+    const [row] = find('rick', rick);
+    expect(row.hits).toEqual(new Set(['rick', 'morgan', 'caliber', 'team']));
+    expect(row.reason?.match).toBe('Rick Grimes');
+    expect([...find('Caliber', rick)[0].hits]).toEqual(['caliber']);
+    expect([...find('teammate', rick)[0].hits]).toEqual(['team']);
+    expect([...find('avoid', rick)[0].hits]).toEqual(['riot']);
   });
 
   it('allows a linked Advanced Universe function match without bypassing Special power constraints', () => {
