@@ -28,7 +28,7 @@ function isAnyCharacterName(name: string): boolean {
 
 /** Port of legacy `specialCardMatchesCharacter` (deck-card-operations / load-available-cards). */
 export function specialCardMatchesCharacter(special:CatalogCard,characterName:string):boolean { return special.presentation?.characterNames.includes(characterName) === true; }
-function advancedUniverseMatchesCharacter(card:CatalogCard,characterName:string):boolean { return card.presentation?.characterNames.includes(characterName) === true; }
+export function advancedUniverseMatchesCharacter(card:CatalogCard,characterName:string):boolean { return card.presentation?.characterNames.includes(characterName) === true; }
 
 function pickPreferredCharacterRepresentative(group: CatalogCard[]): CatalogCard {
   return group.slice().sort((a, b) => {

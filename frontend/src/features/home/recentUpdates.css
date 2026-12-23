@@ -57,6 +57,10 @@
 .home__news-thumb img.home__news-thumb-image--prepared {
   object-position: center;
 }
+.home__news-thumb--natural,
+.home__news-thumb--natural img {
+  height: auto;
+}
 .home__news-thumb-image--skybound-launch {
   object-position: center 18%;
   transform: scale(1.78);

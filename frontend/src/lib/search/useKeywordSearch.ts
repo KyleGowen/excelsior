@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { parseKeywordSearch, type SearchExpression } from '../../../../src/search/keywordSearch';
+import { parseKeywordSearch, type SearchExpression } from '../../contracts/keywordSearch';
 
-interface ValidSearch {
+export interface ValidSearch {
   text: string;
   expression: SearchExpression | null;
 }

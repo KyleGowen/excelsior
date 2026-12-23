@@ -16,7 +16,7 @@ import {
   catalogTypeSupportsHideUnusables,
 } from '../../lib/deck-usability';
 import type { AddCardsSection } from './addCardsCatalog';
-import type { SearchExpression } from '../../../../src/search/keywordSearch';
+import type { SearchExpression } from '../../contracts/keywordSearch';
 
 export interface AddCardsFilterOptions {
   searchQuery: SearchExpression | string | null;

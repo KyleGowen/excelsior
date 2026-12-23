@@ -28,6 +28,8 @@ Landing page after login. Sections, top to bottom:
    on Damien so the card's yellow frame stays outside the tile image.
    The PAX Unplugged Regional Recap tile uses a prepared, text-free Invincible artwork crop
    and opens the Philadelphia recap.
+   The Search Character Stacks feature tile uses a crop of Maggie's character card
+   and expands to explain the chain icon and search highlighting in the Card Database.
    Tiles use shared `RecentUpdateTile` / `RecentUpdatesList` (`layout="rail"`). The cards
    use a single-open accordion for announcements without a destination. On desktop the
    cards have a fixed height, so clicking a card expands it **horizontally only** (the flex

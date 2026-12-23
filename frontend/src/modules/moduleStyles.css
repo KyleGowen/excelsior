@@ -12,6 +12,7 @@
 @import "../features/database/components/DbvFilterRail.css";
 @import "../features/database/components/SavedDatabaseViewsPanel.css";
 @import "../features/database/DatabasePage.css";
+@import "../features/database/components/DatabaseStackRows.css";
 @import "../components/StatIconBadge/StatIconBadge.css";
 @import "../components/LegalityErrorsPopover/LegalityErrorsPopover.css";
 @import "../features/deck-editor/ExportDeckPanel.css";

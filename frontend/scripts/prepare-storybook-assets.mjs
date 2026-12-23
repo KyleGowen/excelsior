@@ -10,6 +10,7 @@ const outputRoot = resolve(frontendRoot, '.storybook/static');
 
 const assets = [
   'src/resources/images/home/pax-unplugged-invincible.png',
+  'src/resources/images/home/character-stacks-maggie.png',
   'src/resources/images/logo/logo5.png',
   'src/resources/images/logo/logo6.png',
   'src/resources/images/login/login-bg.png',
@@ -19,6 +20,16 @@ const assets = [
   'src/resources/images/icons',
   'src/resources/cards/images/placeholder.webp',
   'src/resources/cards/images/characters/billy_the_kid.webp',
+  ...['characters/ra', 'advanced-universe/staff_fragments', 'specials/eye_of_sekhmet']
+    .flatMap((path) => [
+      `src/resources/cards/images/${path}.webp`,
+      `src/resources/cards/images/${path.replace('/', '/thumb/')}.webp`,
+    ]),
+  ...['head_for_mexico', 'ill_make_you_famous', 'pals', 'quick_draw', 'reap_the_whirlwind', 'regulators']
+    .flatMap((slug) => [
+      `src/resources/cards/images/specials/${slug}.webp`,
+      `src/resources/cards/images/specials/thumb/${slug}.webp`,
+    ]),
   'src/resources/cards/images/characters/thumb/billy_the_kid.webp',
   'src/resources/cards/images/characters/sherlock_holmes.webp',
   'src/resources/cards/images/characters/thumb/sherlock_holmes.webp',

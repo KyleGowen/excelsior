@@ -11,7 +11,7 @@
       "intelligence": 4,
       "presentation": {
         "schemaVersion": 1,
-        "catalogVersion": "adb754413d499f2526fb740720960001d37dbb3ca7c80c7026beeb6c61d1ef0f",
+        "catalogVersion": "286c7f180460d2bc213875a1ecdc4b9d6fad2fb990214ce6ab80f7471a05cdab",
         "rulesVersion": "catalog-presentation-compatibility-v1",
         "logicalCardId": "9717d1874ec498a3f72068765c7338a3632c79e580b6b9f81fda5da002ee5ddd",
         "printingId": "story-billy-the-kid",
@@ -23,6 +23,7 @@
         "addDefaultPrintingId": "story-billy-the-kid",
         "basePrintingId": null,
         "foilPrintingId": null,
+        "missingFoilPrinting": null,
         "printingIds": [
           "story-billy-the-kid"
         ],
@@ -42,7 +43,7 @@
       "intelligence": 8,
       "presentation": {
         "schemaVersion": 1,
-        "catalogVersion": "adb754413d499f2526fb740720960001d37dbb3ca7c80c7026beeb6c61d1ef0f",
+        "catalogVersion": "286c7f180460d2bc213875a1ecdc4b9d6fad2fb990214ce6ab80f7471a05cdab",
         "rulesVersion": "catalog-presentation-compatibility-v1",
         "logicalCardId": "da31677fc2da2001ea3e2765952598764db76c0bcba683c466282d457e6757dc",
         "printingId": "story-sherlock-holmes",
@@ -54,10 +55,39 @@
         "addDefaultPrintingId": "story-sherlock-holmes",
         "basePrintingId": null,
         "foilPrintingId": null,
+        "missingFoilPrinting": null,
         "printingIds": [
           "story-sherlock-holmes"
         ],
         "searchText": "sherlock holmes ",
+        "searchAliases": [],
+        "characterNames": []
+      }
+    },
+    {
+      "id": "story-ra",
+      "name": "Ra",
+      "set": "ERB",
+      "image_path": "characters/ra.webp",
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "286c7f180460d2bc213875a1ecdc4b9d6fad2fb990214ce6ab80f7471a05cdab",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "d10bf01b43cbd2b91444dd0230c30eb89ac9dd6596d80f3ff1e324169eaadfcb",
+        "printingId": "story-ra",
+        "groupKey": "Ra|ERB",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-ra",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-ra"
+        ],
+        "searchText": "ra ",
         "searchAliases": [],
         "characterNames": []
       }
@@ -118,6 +148,285 @@
         "searchText": "mallku ",
         "searchAliases": [],
         "characterNames": []
+      }
+    }
+  ],
+  "advanced-universe": [
+    {
+      "id": "story-staff",
+      "name": "Staff Fragments",
+      "character": "Ra",
+      "set": "ERB",
+      "image_path": "advanced-universe/staff_fragments.webp",
+      "card_description": "During the Venture Phase, discard two cards.",
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "51da033632f105b35b47d787eb3354cf2c846eac516765e2ad27d4b220407490",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "e6ed012f3784c25c3874124f6d680bc7038e6796a4e9f9bd16b8aaad8298b235",
+        "printingId": "story-staff",
+        "groupKey": "Staff Fragments|ERB",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-staff",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-staff"
+        ],
+        "searchText": "staff fragments ra during the venture phase, discard two cards.",
+        "searchAliases": [],
+        "characterNames": [
+          "Ra"
+        ]
+      }
+    }
+  ],
+  "special-cards": [
+    {
+      "id": "story-eye",
+      "name": "Eye of Sekhmet",
+      "character": "Ra",
+      "set": "ERB",
+      "image_path": "specials/eye_of_sekhmet.webp",
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "ce2dadd2567dc0d79928fc8ba8fc4f24fdafeeca64533d886960da9890a8b18a",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "9b48ed8af179524789f2ce877a704e292c6a3665005517ce19b3da770bf07795",
+        "printingId": "story-eye",
+        "groupKey": "Ra|Eye of Sekhmet",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-eye",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-eye"
+        ],
+        "searchText": "eye of sekhmet ra",
+        "searchAliases": [],
+        "characterNames": [
+          "Ra"
+        ]
+      }
+    },
+    {
+      "id": "story-head_for_mexico",
+      "name": "Head for Mexico",
+      "character": "Billy the Kid",
+      "set": "ERB",
+      "image_path": "specials/head_for_mexico.webp",
+      "card_effect": "Avoid one attack.",
+      "icons": [],
+      "icon_defensive_shield": true,
+      "icon_offensive_swords": false,
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "ce2dadd2567dc0d79928fc8ba8fc4f24fdafeeca64533d886960da9890a8b18a",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "c9fa5d58353e6fab85b1ae860a4766c00a3a2ef72e80281e1745d8180a4fa79b",
+        "printingId": "story-head_for_mexico",
+        "groupKey": "Billy the Kid|Head for Mexico",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-head_for_mexico",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-head_for_mexico"
+        ],
+        "searchText": "head for mexico billy the kid avoid one attack.",
+        "searchAliases": [],
+        "characterNames": [
+          "Billy the Kid"
+        ]
+      }
+    },
+    {
+      "id": "story-ill_make_you_famous",
+      "name": "I'll Make You Famous",
+      "character": "Billy the Kid",
+      "set": "ERB",
+      "image_path": "specials/ill_make_you_famous.webp",
+      "card_effect": "Acts as a level 5 attack.",
+      "icons": [],
+      "icon_defensive_shield": false,
+      "icon_offensive_swords": false,
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "ce2dadd2567dc0d79928fc8ba8fc4f24fdafeeca64533d886960da9890a8b18a",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "aa5db40d7c7ee619f273c63c94d958027a6cdeb7f1f9a3c037e2e024260b7bcd",
+        "printingId": "story-ill_make_you_famous",
+        "groupKey": "Billy the Kid|I'll Make You Famous",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-ill_make_you_famous",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-ill_make_you_famous"
+        ],
+        "searchText": "i'll make you famous billy the kid acts as a level 5 attack.",
+        "searchAliases": [],
+        "characterNames": [
+          "Billy the Kid"
+        ]
+      }
+    },
+    {
+      "id": "story-pals",
+      "name": "Pals",
+      "character": "Billy the Kid",
+      "set": "ERB",
+      "image_path": "specials/pals.webp",
+      "card_effect": "Billy the Kid and target teammate may shift an attack.",
+      "icons": [],
+      "icon_defensive_shield": false,
+      "icon_offensive_swords": false,
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "ce2dadd2567dc0d79928fc8ba8fc4f24fdafeeca64533d886960da9890a8b18a",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "22c1545b61bae9d2dbc47451838410ce7e52a4bfdc209bb98370519b841ea925",
+        "printingId": "story-pals",
+        "groupKey": "Billy the Kid|Pals",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-pals",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-pals"
+        ],
+        "searchText": "pals billy the kid billy the kid and target teammate may shift an attack.",
+        "searchAliases": [],
+        "characterNames": [
+          "Billy the Kid"
+        ]
+      }
+    },
+    {
+      "id": "story-quick_draw",
+      "name": "Quick Draw",
+      "character": "Billy the Kid",
+      "set": "ERB",
+      "image_path": "specials/quick_draw.webp",
+      "card_effect": "Acts as a level 4 Combat attack.",
+      "icons": [
+        "Combat"
+      ],
+      "icon_defensive_shield": false,
+      "icon_offensive_swords": true,
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "ce2dadd2567dc0d79928fc8ba8fc4f24fdafeeca64533d886960da9890a8b18a",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "d8414a6de5f52a66cf5c9ef99cf68c3dea32dcd75db784081db97c4c631200a4",
+        "printingId": "story-quick_draw",
+        "groupKey": "Billy the Kid|Quick Draw",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-quick_draw",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-quick_draw"
+        ],
+        "searchText": "quick draw billy the kid acts as a level 4 combat attack.",
+        "searchAliases": [],
+        "characterNames": [
+          "Billy the Kid"
+        ]
+      }
+    },
+    {
+      "id": "story-reap_the_whirlwind",
+      "name": "Reap the Whirlwind",
+      "character": "Billy the Kid",
+      "set": "ERB",
+      "image_path": "specials/reap_the_whirlwind.webp",
+      "card_effect": "Play as an attack.",
+      "icons": [],
+      "icon_defensive_shield": false,
+      "icon_offensive_swords": false,
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "ce2dadd2567dc0d79928fc8ba8fc4f24fdafeeca64533d886960da9890a8b18a",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "a7073f03dd786d89780c65e336944e6c894b67fd36a5d45760564d0277c705cd",
+        "printingId": "story-reap_the_whirlwind",
+        "groupKey": "Billy the Kid|Reap the Whirlwind",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-reap_the_whirlwind",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-reap_the_whirlwind"
+        ],
+        "searchText": "reap the whirlwind billy the kid play as an attack.",
+        "searchAliases": [],
+        "characterNames": [
+          "Billy the Kid"
+        ]
+      }
+    },
+    {
+      "id": "story-regulators",
+      "name": "Regulators",
+      "character": "Billy the Kid",
+      "set": "ERB",
+      "image_path": "specials/regulators.webp",
+      "card_effect": "Choose a card from the Power Pack.",
+      "icons": [],
+      "icon_defensive_shield": false,
+      "icon_offensive_swords": false,
+      "presentation": {
+        "schemaVersion": 1,
+        "catalogVersion": "ce2dadd2567dc0d79928fc8ba8fc4f24fdafeeca64533d886960da9890a8b18a",
+        "rulesVersion": "catalog-presentation-compatibility-v1",
+        "logicalCardId": "e55805ff62e3eccb96e259bc4a44f7cd6b5043ee57eb471877851de6d90f9940",
+        "printingId": "story-regulators",
+        "groupKey": "Billy the Kid|Regulators",
+        "isFoil": false,
+        "isAlternateArt": false,
+        "normalizedSet": "ERB",
+        "defaultRank": 0,
+        "addDefaultPrintingId": "story-regulators",
+        "basePrintingId": null,
+        "foilPrintingId": null,
+        "missingFoilPrinting": null,
+        "printingIds": [
+          "story-regulators"
+        ],
+        "searchText": "regulators billy the kid choose a card from the power pack.",
+        "searchAliases": [],
+        "characterNames": [
+          "Billy the Kid"
+        ]
       }
     }
   ]

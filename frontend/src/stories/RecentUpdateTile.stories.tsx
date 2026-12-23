@@ -24,6 +24,19 @@ type Story = StoryObj<typeof meta>;
 export const Collapsed: Story = {};
 export const Expanded: Story = { args: { isOpen: true } };
 
+export const CharacterStacks: Story = {
+  args: {
+    isOpen: true,
+    item: {
+      ...item,
+      id: 'a1000001-0000-4000-8000-000000000018',
+      title: 'Search Character Stacks',
+      type: 'feature',
+      description: 'In the Card Database, select the chain icon to see each character with their Specials and Advanced Universe cards. Search highlights matching cards in each full stack.',
+      cardImageUrl: '/src/resources/images/home/character-stacks-maggie.png',
+    },
+  },
+};
 export const TopDeckExport: Story = { args: { item: topDeckExportUpdate } };
 export const TopDeckExportExpanded: Story = { args: { item: topDeckExportUpdate, isOpen: true } };
 

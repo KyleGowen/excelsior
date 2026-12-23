@@ -11,11 +11,13 @@ function tabAfterSwipe(tab: (typeof DBV_TAB_ORDER)[number], delta: 1 | -1) {
 }
 
 describe('DBV_TAB_ORDER', () => {
-  it('lists All first and inserts Any Character after Special Cards', () => {
+  it('lists the three stack types together once, between All and Any Character', () => {
     expect(DBV_TAB_ORDER).toHaveLength(15);
-    expect(DBV_TAB_ORDER[0]).toBe('all');
+    expect(new Set(DBV_TAB_ORDER).size).toBe(DBV_TAB_ORDER.length);
+    expect(DBV_TAB_ORDER.slice(0, 6)).toEqual([
+      'all', 'characters', 'special-cards', 'advanced-universe', ANY_CHARACTER_SPECIALS_TAB, 'power-cards',
+    ]);
     expect(DBV_TAB_ORDER[14]).toBe('basic-universe');
-    expect(DBV_TAB_ORDER[1]).toBe('characters');
     expect(DBV_TAB_ORDER).toContain('battlegrounds');
   });
 });
@@ -33,8 +35,11 @@ describe('DBV mobile tab swipe cycling', () => {
     expect(tabAfterSwipe('characters', 1)).toBe('special-cards');
   });
 
-  it('swipe left from Special Cards goes to Any Character', () => {
-    expect(tabAfterSwipe('special-cards', 1)).toBe(ANY_CHARACTER_SPECIALS_TAB);
+  it('swipes through Advanced Universe between Special Cards and Any Character in both directions', () => {
+    expect(tabAfterSwipe('special-cards', 1)).toBe('advanced-universe');
+    expect(tabAfterSwipe('advanced-universe', 1)).toBe(ANY_CHARACTER_SPECIALS_TAB);
+    expect(tabAfterSwipe(ANY_CHARACTER_SPECIALS_TAB, -1)).toBe('advanced-universe');
+    expect(tabAfterSwipe('advanced-universe', -1)).toBe('special-cards');
   });
 
   it('swipe left from All goes to Characters', () => {
@@ -45,6 +50,7 @@ describe('DBV mobile tab swipe cycling', () => {
 describe('Collection mobile tab swipe cycling', () => {
   it('keeps catalog-only cyclical tab order', () => {
     expect(COLLECTION_TAB_ORDER).toHaveLength(14);
+    expect(COLLECTION_TAB_ORDER[3]).toBe('power-cards');
     expect(COLLECTION_TAB_ORDER).not.toContain(ANY_CHARACTER_SPECIALS_TAB);
   });
 });

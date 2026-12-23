@@ -9,20 +9,20 @@ Browse, search, filter, and sort the full modern OverPower catalog.
   "street", "Chicago", or "Streets of Chicago" finds Fragile Insignificant Beings (#376).
   Skybound Hidden Danger (#379) also matches both "Green Farm" (printed typo) and
   "Greene Farm" (canonical location) in this shared search, including Collection and Add Cards.
-- **Type tabs**: Characters, Special Cards, Any Character, Power Cards, Locations, Missions, Events,
-  Aspects, and the Universe types (Advanced/Teamwork/Ally/Training/Basic) — vocab via
+- **Type tabs** include Characters, Special Cards, Universe: Advanced, Any Character, Power Cards,
+  Locations, Battlegrounds, Missions, Events, Aspects and the remaining Universe types (Teamwork/Ally/Training/Basic) via
   `catalogTypeMap`. **All** is the first tab (default selection remains Characters): text list across every type (no images).
   **Any Character** is a Database-only virtual tab backed by the Special Cards catalog. It contains
   every special linked to `Any Character`, including ERB, Skybound, and promo printings; those cards
   are excluded from **Special Cards**, which contains only character-specific specials. Rules text
   that merely mentions Any Character does not change a card's tab.
 - **Mobile swipe** (`.layout-mobile` only): swipe left/right on card grid, All list, or
-  empty content cycles type tabs cyclically in `DBV_TAB_ORDER` (All → Characters → Special Cards → Any Character → … → Basic → All).
+  empty content cycles type tabs cyclically in `DBV_TAB_ORDER` (All → Characters → Special Cards → Universe: Advanced → Any Character → … → Basic → All).
   Same gesture model as deck editor card view (`useHorizontalSwipe`, 50px threshold). Swipe left
   = next tab; swipe right = previous tab. Disabled while `CardDetailPanel` is open. Gestures
   starting on `.db__types`, `.db__header`, `.dbv-filter-rail`, `.pagination`, or form controls
   are ignored (`DBV_SWIPE_BLOCK_SELECTOR`). On tab change: scroll page to top; active chip
-  `scrollIntoView` in the type strip.
+  `scrollIntoView` in the type strip. For any of the three stack types, center the shared shell.
 - **Mobile back / swipe-back** from card detail: `useCardDetailHistory` pushes one React Router
   history entry while `CardDetailPanel` is open so OS back closes the slide-out without leaving
   `/data` (tab, filters, pagination, and scroll preserved). Backdrop/Escape use the same `close`
@@ -62,6 +62,15 @@ Browse, search, filter, and sort the full modern OverPower catalog.
     **set_number**, except Power Cards, which always use OverPower type order then ascending value.
   - **All** tab is intentionally unchanged: set → foil tier → set_number → name
     (`compareAllCatalogCards`). Collection sorting is also unaffected.
+
+## Linked character stacks
+
+- The chain between Characters and Special Cards activates all three pills in the shell, including Universe: Advanced. Any Character sits immediately outside the shell. Use the chain again to return to the originating pill, or select any pill directly. Swiping right from a stack selects Characters and left selects Special Cards.
+- Linked mode uses the deck editor's ownership rules for Specials (including Angry Mob variants) and Advanced Universe cards. Each stack contains a character and at least one linked card. Generic Any Character cards stay out. All matching stacks scroll together in document order on mobile and desktop. The list reserves room for the fixed mobile navigation and the device safe area below the last row.
+- Character stats must pass. Function filters accept Specials and Advanced Universe cards. When a power type is selected, one Special must satisfy both icon groups. A search can match a different card in that same stack. Set and Has Foil qualify stacks by printing. Hide Alts prefers matching printings. All linked Specials and Advanced Universe cards stay visible. Leaving linked mode keeps only filters supported by the selected pill.
+- A name hit ranks ahead of references. The row shows the first match reason and outlines matching art. The owner field alone does not highlight every linked card. Select any image to open the existing detail panel for that card type.
+- On phones, the character spans the full width of the two-column grid of Specials and Advanced Universe cards below it. Six portrait cards fill three rows in reading order.
+- The saved-view key `stacks` restores both filter rows.
 
 ## Saved Views
 

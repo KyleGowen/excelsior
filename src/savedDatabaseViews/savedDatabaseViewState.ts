@@ -9,6 +9,7 @@ const SAVED_DATABASE_VIEW_MISSION_SET_MAX_LENGTH = 120;
 const SAVED_DATABASE_VIEW_TABS = [
   'all',
   'characters',
+  'stacks',
   'special-cards',
   'any-character-specials',
   'power-cards',
@@ -76,18 +77,19 @@ type FilterContract = {
   missionSet?: boolean;
 };
 
+const CHARACTER_STATS = {
+  energy: { min: 1, max: 8 },
+  combat: { min: 1, max: 8 },
+  brute_force: { min: 1, max: 8 },
+  intelligence: { min: 1, max: 8 },
+  threat_level: { min: 15, max: 24 }
+};
+
 /** Mirrors the config-driven filter surface; keep changes paired with dbvFilterConfig.ts. */
 const SAVED_DATABASE_VIEW_FILTER_CONTRACT: Record<SavedDatabaseViewTab, FilterContract> = {
   all: {},
-  characters: {
-    numeric: {
-      energy: { min: 1, max: 8 },
-      combat: { min: 1, max: 8 },
-      brute_force: { min: 1, max: 8 },
-      intelligence: { min: 1, max: 8 },
-      threat_level: { min: 15, max: 24 }
-    }
-  },
+  characters: { numeric: CHARACTER_STATS },
+  stacks: { numeric: CHARACTER_STATS, powerTypes: SAVED_DATABASE_VIEW_POWER_TYPES, functionIcons: true },
   'special-cards': { powerTypes: SAVED_DATABASE_VIEW_POWER_TYPES, functionIcons: true },
   'any-character-specials': { powerTypes: SAVED_DATABASE_VIEW_POWER_TYPES, functionIcons: true },
   'power-cards': {

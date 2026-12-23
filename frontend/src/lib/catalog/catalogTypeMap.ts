@@ -17,7 +17,7 @@ import { compareAlphabetically } from '../sort/alphabetical';
 import {
   matchesSearch, matchesSearchTerm, normalizeSearchText, parseKeywordSearch,
   type SearchExpression, type SearchTerm,
-} from '../../../../src/search/keywordSearch';
+} from '../../contracts/keywordSearch';
 
 export const ANY_CHARACTER_SPECIALS_TAB = 'any-character-specials' as const;
 export const ADD_CARDS_ANY_CHARACTER_SPECIALS_TAB = ANY_CHARACTER_SPECIALS_TAB;
@@ -30,9 +30,9 @@ export type CatalogTabSelection = CatalogType | 'all' | 'stacks' | AddCardsVirtu
 
 /**
  * Card Database selection: per-type tab, the All list, or a Database virtual tab.
- * Database never exposes the Add Cards "Stacks" tab.
+ * Linked stacks are selected by the connector, outside the swipe/tab order.
  */
-export type DbvTabSelection = CatalogType | 'all' | AnyCharacterSpecialsTab;
+export type DbvTabSelection = CatalogType | 'all' | AnyCharacterSpecialsTab | 'stacks';
 export type CollectionTabSelection = CatalogType | 'all';
 
 export interface CatalogTypeMeta {
@@ -63,20 +63,37 @@ export const CATALOG_TYPES: CatalogTypeMeta[] = [
 ];
 
 export interface DatabaseTabMeta {
-  tab: Exclude<DbvTabSelection, 'all'>;
+  tab: Exclude<DbvTabSelection, 'all' | 'stacks'>;
   label: string;
   shortLabel: string;
 }
 
+export const CATALOG_TYPE_BY_SLUG: Record<CatalogType, CatalogTypeMeta> = CATALOG_TYPES.reduce(
+  (acc, meta) => {
+    acc[meta.type] = meta;
+    return acc;
+  },
+  {} as Record<CatalogType, CatalogTypeMeta>,
+);
+
+const STACK_TYPES = ['characters', 'special-cards', 'advanced-universe'] as const;
+export type DbvStackTab = typeof STACK_TYPES[number];
+
+export function isDbvStackTab(tab: DbvTabSelection): tab is DbvStackTab {
+  return STACK_TYPES.some((type) => type === tab);
+}
+
+function databaseTab(tab: CatalogType): DatabaseTabMeta {
+  const { label, shortLabel } = CATALOG_TYPE_BY_SLUG[tab];
+  return { tab, label, shortLabel };
+}
+
+export const DBV_STACK_TABS = STACK_TYPES.map(databaseTab);
+
 export const DATABASE_TYPE_TABS: readonly DatabaseTabMeta[] = [
-  { tab: 'characters', label: 'Characters', shortLabel: 'Characters' },
-  { tab: 'special-cards', label: 'Special Cards', shortLabel: 'Special' },
+  ...DBV_STACK_TABS,
   { tab: ANY_CHARACTER_SPECIALS_TAB, label: 'Any Character', shortLabel: 'Any Char' },
-  ...CATALOG_TYPES.slice(2).map((meta) => ({
-    tab: meta.type,
-    label: meta.label,
-    shortLabel: meta.shortLabel,
-  })),
+  ...CATALOG_TYPES.filter(({ type }) => !isDbvStackTab(type)).map(({ type }) => databaseTab(type)),
 ];
 
 /** Card Database tab order (All first) for UI and mobile swipe cycling. */
@@ -118,17 +135,10 @@ export function addCardsCatalogTypeForTab(tab: CatalogTabSelection): CatalogType
 
 export function dbvCatalogTypeForTab(tab: DbvTabSelection): CatalogType | null {
   if (tab === 'all') return null;
+  if (tab === 'stacks') return 'characters';
   if (tab === ANY_CHARACTER_SPECIALS_TAB) return 'special-cards';
   return tab;
 }
-
-export const CATALOG_TYPE_BY_SLUG: Record<CatalogType, CatalogTypeMeta> = CATALOG_TYPES.reduce(
-  (acc, meta) => {
-    acc[meta.type] = meta;
-    return acc;
-  },
-  {} as Record<CatalogType, CatalogTypeMeta>,
-);
 
 /** Type badge label for All-list rows (`shortLabel` or `compactLabel`). */
 export function catalogTypeLabel(catalogType: CatalogType, compact = false): string {

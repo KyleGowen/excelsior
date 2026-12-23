@@ -20,6 +20,7 @@ export function RecentUpdateTile({ item, isOpen, onToggle }: RecentUpdateTilePro
     ? (isPreparedThumbnail ? assetUrl(imagePath) : resolveThumbUrl(imagePath))
     : null;
   const isPhiladelphiaRecap = item.id === 'a1000001-0000-4000-8000-000000000017';
+  const isCharacterStacks = item.id === 'a1000001-0000-4000-8000-000000000018';
   const typeLabel = formatUpdateTypeLabel(item.type);
   const typeClass = item.type.replace(/_/g, '-');
   const isSkyboundLaunch = item.id === 'a1000001-0000-4000-8000-000000000007';
@@ -47,7 +48,7 @@ export function RecentUpdateTile({ item, isOpen, onToggle }: RecentUpdateTilePro
 
   const content = (
     <>
-      <div className="home__news-thumb">
+      <div className={isCharacterStacks ? 'home__news-thumb home__news-thumb--natural' : 'home__news-thumb'}>
         {thumbnailUrl ? (
           <img
             className={isPreparedThumbnail ? 'home__news-thumb-image--prepared' : thumbnailClassName}

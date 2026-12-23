@@ -49,6 +49,13 @@ export const DBV_FILTER_CONFIG: Record<CatalogType, DbvTypeFilterConfig> = {
   'basic-universe': { groups: ['powerTypes'], powerTypeKeys: POWER_FOUR },
 };
 
-export function getDbvFilterConfig(type: CatalogType): DbvTypeFilterConfig {
+const STACK_FILTER_CONFIG: DbvTypeFilterConfig = {
+  groups: ['numeric', 'powerTypes', 'functionIcons'],
+  numericFields: PRIMARY_STATS,
+  powerTypeKeys: POWER_SIX_WITH_AP,
+};
+
+export function getDbvFilterConfig(type: CatalogType | 'stacks'): DbvTypeFilterConfig {
+  if (type === 'stacks') return STACK_FILTER_CONFIG;
   return DBV_FILTER_CONFIG[type];
 }

@@ -554,6 +554,10 @@ Database, Collection, Add Cards, My Decks, and both Community search bars use th
 
 ## Database Filter Rail
 
+**Linked character stacks.** One rounded shell contains Characters, the chain button, Special Cards and Universe: Advanced in that order. Any Character follows immediately outside the shell. All three enclosed pills take the selected style when linked, and the chain uses a solid bright accent. On mobile, use the short labels and center the entire group in the type strip. The rail aligns Character stats above Special power types and shared Special and Advanced Universe function icons. Both rows share one set of printing controls, active filters and collapse control.
+
+Each stack has a character heading, separate counts for Specials and Advanced Universe cards when present, and a short excerpt showing the search match. Show landscape character art followed by portrait Specials, then that character’s Advanced Universe cards. Omit all tile captions, stats, and metadata in this view. A bright cyan outline, corner flag and soft cyan glow identify search hits. Give the inner glow a 2px spread so it stays visible beyond the outline, fading into a wider 30px blur. Keep the glow outside the artwork and limited to matching cards. For stack containers up to 600px wide, align the full-width character card with the outer edges of the two portrait columns beneath it. Six portrait cards fill three rows. From 601px to 900px, show three columns alongside the character. Show the result count and search legend above a continuous vertical list of all matching stacks. Omit pagination on mobile and desktop. Reserve the bottom navigation height and device safe area at the end of the mobile list so the final row scrolls fully into view. Keep full card details accessible by selecting any image.
+
 Always-visible per-type filter rail on DBV (`/data`), inserted between `.db__types` and
 `.db__grid`. Its responsive outer shell is shared with deck-editor Add Cards through
 [`CatalogFilterRail`](frontend/src/features/database/components/CatalogFilterRail.tsx); Database-only
@@ -624,6 +628,7 @@ The PAX Unplugged Regional Recap tile links to the event and shows the centered,
 | Seattle Weekend thumbnail (`.home__news-thumb-image--seattle-weekend`) | Advanced Alien Arsenal #053 at `2.5017671188125×`, offset `25px` right and `35px` down to center the Flaxan action while keeping the printed card frame outside the compact crop |
 | TopDeck export thumbnail (`.home__news-thumb-image--topdeck-export`) | Battle Beast's Paltry Attempts #083 at `1.71×` (5% smaller), shifted up `5px`, anchored at `60% 8%` to emphasize Battle Beast and keep the yellow name rail outside the crop; announcement uses the default **Update** badge |
 | TopDeck profile thumbnail (`.home__news-thumb-image--topdeck-profile`) | Global Coordination Network #110 at `1.21×`, `object-position: right 22%`, `transform-origin: right 56%`; follows the monitor-and-foreground-figures reference crop with the yellow rail and rules outside the image; uses the **Feature** badge |
+| Search Character Stacks thumbnail (`.home__news-thumb--natural`) | The Maggie character card crop keeps its original 598 × 536 proportions at 72px wide. |
 | Prepared update thumbnails | Crops under `/src/resources/images/home/` use the original image file. |
 | Type badge (`.home__news-tag`) | `10px` bold caps; default accent soft; `.home__news-tag--feature` uses `--color-info` |
 | Summary clamped (`.home__news-summary--clamped`) | `-webkit-line-clamp: 2` |

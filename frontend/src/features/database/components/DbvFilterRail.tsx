@@ -14,7 +14,7 @@ import { CatalogFilterRail } from './CatalogFilterRail';
 const MAX_VISIBLE_CHIPS = 4;
 
 interface DbvFilterRailProps {
-  catalogType: CatalogType;
+  catalogType: CatalogType | 'stacks';
   filters: UseDbvFiltersReturn;
   allCards: CatalogCard[];
   collapsed: boolean;
@@ -71,6 +71,7 @@ export function DbvFilterRail({
   onHideAltsFilterChange,
 }: DbvFilterRailProps) {
   const config = getDbvFilterConfig(catalogType);
+  const linked = catalogType === 'stacks';
   const hasFilterGroups = config.groups.length > 0;
 
   const missionSetOptions = useMemo(
@@ -82,15 +83,18 @@ export function DbvFilterRail({
 
   return (
     <CatalogFilterRail
+      className={linked ? 'dbv-filter-rail--linked' : ''}
       ariaLabel="Card filters"
       collapsed={collapsed}
       onCollapsedChange={onCollapsedChange}
       controls={
         <>
+          {linked ? <span className="dbv-filter-rail__scope">Character</span> : null}
           {config.groups.includes('numeric') && config.numericFields ? (
             <DbvNumericStatInline fields={config.numericFields} filters={filters} />
           ) : null}
 
+          {linked ? <span className="dbv-filter-rail__scope" title="Specials and Advanced Universe">Specials + AU</span> : null}
           {config.groups.includes('powerTypes') && config.powerTypeKeys ? (
             <div className="dbv-filter-rail__group">
               <span className="dbv-filter-rail__label">Power types</span>

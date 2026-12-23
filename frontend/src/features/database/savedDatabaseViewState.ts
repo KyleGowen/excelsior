@@ -74,7 +74,7 @@ export function normalizeSavedDatabaseViewState(
   targetCards: CatalogCard[] = [],
 ): NormalizedSavedDatabaseViewState | null {
   if (!isRecord(raw) || raw.schemaVersion !== 1) return null;
-  if (typeof raw.tab !== 'string' || !DBV_TAB_ORDER.includes(raw.tab as DbvTabSelection)) return null;
+  if (raw.tab !== 'stacks' && !DBV_TAB_ORDER.includes(raw.tab as DbvTabSelection)) return null;
   const tab = raw.tab as DbvTabSelection;
   const search = asString(raw.search, 200);
   const rawSet = asString(raw.setFilter, 32);
@@ -83,7 +83,7 @@ export function normalizeSavedDatabaseViewState(
 
   const notices: string[] = [];
   const catalogType: CatalogType = dbvCatalogTypeForTab(tab) ?? 'characters';
-  const config = tab === 'all' ? { groups: [] } : getDbvFilterConfig(catalogType);
+  const config = tab === 'all' ? { groups: [] } : getDbvFilterConfig(tab === 'stacks' ? tab : catalogType);
   const filterRaw = raw.filters;
   if (!Array.isArray(filterRaw.numeric) || !Array.isArray(filterRaw.powerTypes)
     || !Array.isArray(filterRaw.functionIcons) || typeof filterRaw.missionSet !== 'string') return null;

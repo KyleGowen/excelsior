@@ -6,6 +6,8 @@ import {
   ADD_CARDS_TYPE_TABS,
   ANY_CHARACTER_SPECIALS_TAB,
   DATABASE_TYPE_TABS,
+  DBV_STACK_TABS,
+  isDbvStackTab,
   addCardsCatalogTypeForTab,
   cardMatchesDbvTab,
   cardMatchesSearchQuery,
@@ -224,10 +226,10 @@ describe('Add Cards tab metadata', () => {
 });
 
 describe('Database Any Character tab', () => {
-  it('places Any Character immediately after Special Cards and reuses its catalog', () => {
-    const specialIndex = DATABASE_TYPE_TABS.findIndex((meta) => meta.tab === 'special-cards');
-
-    expect(DATABASE_TYPE_TABS[specialIndex + 1]).toEqual({
+  it('keeps Any Character outside the three linked types and reuses the Special catalog', () => {
+    expect(DBV_STACK_TABS.map(({ tab }) => tab)).toEqual(['characters', 'special-cards', 'advanced-universe']);
+    expect(DATABASE_TYPE_TABS.filter(({ tab }) => isDbvStackTab(tab))).toEqual(DBV_STACK_TABS);
+    expect(DATABASE_TYPE_TABS[3]).toEqual({
       tab: ANY_CHARACTER_SPECIALS_TAB,
       label: 'Any Character',
       shortLabel: 'Any Char',
