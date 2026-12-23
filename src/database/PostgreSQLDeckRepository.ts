@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import { Deck, UIPreferences, DeckCard, PreconstructedDeckRecord } from '../types';
-import { DeckRepository } from '../repository/DeckRepository';
+import { DeckRepository, type CommunityDeckSearchOptions } from '../repository/DeckRepository';
 import {
   createDeckRepositoryContext,
   type DeckCache,
@@ -101,11 +101,7 @@ export class PostgreSQLDeckRepository implements DeckRepository {
     return deckCrud.getCommunityFeedDecks(this.getContext(), opts);
   }
 
-  async searchCommunityDecks(opts: {
-    search: string;
-    limit?: number;
-    excludeUserIds?: string[];
-  }): Promise<Deck[]> {
+  async searchCommunityDecks(opts: CommunityDeckSearchOptions): Promise<Deck[]> {
     return deckCrud.searchCommunityDecks(this.getContext(), opts);
   }
 

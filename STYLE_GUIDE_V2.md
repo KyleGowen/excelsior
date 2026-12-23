@@ -548,6 +548,10 @@ Sticky `.deck-editor__type-tabs` below the header when the deck has **2+ types**
 Architecture, data flow, and serving are documented in
 [`docs/current/FRONTEND_V2.md`](docs/current/FRONTEND_V2.md).
 
+## Keyword search
+
+Database, Collection, Add Cards, My Decks, and both Community search bars use the shared pill-shaped keyword search field. Keep the placeholder specific to the fields that view searches. The question-mark button opens Search tips with examples on both desktop and mobile. Show syntax guidance below the field and retain the last valid results while the user finishes editing.
+
 ## Database Filter Rail
 
 Always-visible per-type filter rail on DBV (`/data`), inserted between `.db__types` and

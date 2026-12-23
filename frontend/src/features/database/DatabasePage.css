@@ -40,21 +40,7 @@
   min-width: 0;
 }
 .db__search {
-  position: relative;
   flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-}
-.db__search-icon {
-  position: absolute;
-  left: 14px;
-  color: var(--color-text-dim);
-  font-size: 1.1rem;
-  pointer-events: none;
-}
-.db__search input {
-  padding-left: 42px;
 }
 .db__set {
   flex-shrink: 0;

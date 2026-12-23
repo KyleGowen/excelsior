@@ -1146,6 +1146,10 @@ Read-only community feed, deck favorites, and public user profiles. These power 
 
 **Query:** optional `**search**` — when omitted/blank, returns the **20 most-recent** public, legal, non-limited decks; when present, name-matches deck titles, owner usernames, characters (slots 1–4 + reserve), or location across **all** public/legal/non-limited decks.
 
+Pass `searchMode=keywords` to use keyword syntax. A space, `&`, or uppercase `AND` requires both terms. `|` or uppercase `OR` matches either term. Double quotes match an exact phrase inside one field. Prefix a term or group with `-` to exclude it. Parentheses group expressions, and AND takes precedence over OR. Unquoted terms are case-insensitive partial matches. A deck can satisfy terms across multiple fields. Matching happens before the 50-result limit, with most-recently-updated decks first. Omitting `searchMode` preserves the existing substring search.
+
+**Response 400:** `VALIDATION_ERROR` on `searchMode` or `search` for invalid keyword syntax or queries over 200 characters.
+
 **Response 200:** v1 envelope; `**data`** = array of enriched deck list items.
 
 **Implementation:** `[CommunityService.getCommunityDecks](src/api/services/communityService.ts)` · HTTP `[community.http.ts](src/api/http/community.http.ts)`

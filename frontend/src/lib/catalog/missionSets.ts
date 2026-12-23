@@ -1,5 +1,5 @@
 import type { CatalogCard } from '../api/types';
-import { cardDisplayName, cardMatchesSearchQuery } from './catalogTypeMap';
+import { cardDisplayName, createCardSearchPredicate } from './catalogTypeMap';
 import type { StackCardEntry } from './characterStacks';
 import { compareAlphabetically } from '../sort/alphabetical';
 
@@ -53,21 +53,10 @@ export function missionSetCardsInAddOrder(set: MissionSet): StackCardEntry[] {
   return set.missions.map((card) => ({ catalogType: 'missions', card }));
 }
 
-function missionMatchesSearch(card: CatalogCard, query: string): boolean {
-  if (cardMatchesSearchQuery(card, query)) return true;
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  return missionSetKey(card).toLowerCase().includes(q);
-}
-
 export function filterMissionSets(sets: MissionSet[], searchQuery: string): MissionSet[] {
-  const q = searchQuery.trim();
-  if (!q) return sets;
-
-  return sets.filter((set) => {
-    if (set.missionSetName.toLowerCase().includes(q.toLowerCase())) return true;
-    return set.missions.some((card) => missionMatchesSearch(card, q));
-  });
+  if (!searchQuery.trim()) return sets;
+  const matches = createCardSearchPredicate(searchQuery);
+  return sets.filter((set) => set.missions.some((card) => matches({ ...card, mission_set: set.missionSetName })));
 }
 
 export function countDeckMissions(cards: { type: string; quantity: number }[]): number {

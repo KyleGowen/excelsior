@@ -1,3 +1,5 @@
+import { KeywordSearchField } from '../../components/KeywordSearchField/KeywordSearchField';
+import { useKeywordSearch } from '../../lib/search/useKeywordSearch';
 import { useModuleHost, useModuleDetailHistory } from '../../modules/ModuleHost';
 import { renderModuleCardActions } from '../../modules/cardActions';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -10,7 +12,7 @@ import {
   COLLECTION_TAB_ORDER,
   cardDisplayName,
   cardLinkedDisplayName,
-  cardMatchesSearchQuery,
+  createCardSearchPredicate,
   isLandscapeCatalogType,
   type CollectionTabSelection,
 } from '../../lib/catalog/catalogTypeMap';
@@ -30,21 +32,12 @@ import { stepCyclicalIndex } from '../../lib/layout/cyclicalIndex';
 import { COLLECTION_SWIPE_BLOCK_SELECTOR, useHorizontalSwipe } from '../../lib/layout/useHorizontalSwipe';
 
 import { Checkbox } from '../../components/Checkbox';
-import { IconSearch, IconCollection } from '../../components/icons';
+import { IconCollection } from '../../components/icons';
 import type { CatalogCard, CatalogType, CollectionCardType } from '../../lib/api/types';
 import { COLLECTION_DEFAULT_TAB } from './collectionDefaults';
 
 const PAGE_SIZE_GRID = 24;
 const PAGE_SIZE_ALL = 48;
-
-function useDebounced<T>(value: T, delay = 250): T {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return v;
-}
 
 export function useCollectionController() {
   const host = useModuleHost();
@@ -54,7 +47,7 @@ export function useCollectionController() {
   const typeTabsRef = useRef<HTMLDivElement>(null);
   const collection = useCollectionData(useModuleHost().identity.isGuest);
   const [tab, setTab] = useState<CollectionTabSelection>(COLLECTION_DEFAULT_TAB);
-  const [search, setSearch] = useState('');
+  const search = useKeywordSearch();
   const [setFilter, setSetFilter] = useState('');
   const [ownedOnly, setOwnedOnly] = useState(false);
   const [page, setPage] = useState(1);
@@ -68,7 +61,7 @@ export function useCollectionController() {
   const activeCatalogType = isAllTab ? selectedCatalogType : tab;
   const activeCollectionType = CATALOG_TYPE_BY_SLUG[activeCatalogType].collectionType;
 
-  const debouncedSearch = useDebounced(search);
+  const debouncedSearch = search.applied.expression;
 
   const catalogQuery = useQuery({
     queryKey: ['catalog', tab],
@@ -87,10 +80,10 @@ export function useCollectionController() {
 
   const gridFiltered = useMemo(() => {
     if (isAllTab) return [];
-    const q = debouncedSearch.trim().toLowerCase();
+    const matches = createCardSearchPredicate(debouncedSearch);
     const collectionType = CATALOG_TYPE_BY_SLUG[tab].collectionType;
     const result = perTypeCards.filter((c) => {
-      if (q && !cardMatchesSearchQuery(c, q)) return false;
+      if (!matches(c)) return false;
       if (setFilter && String(c.set ?? '') !== setFilter) return false;
       if (ownedOnly && collection.quantityFor(c.id, collectionType) <= 0) return false;
       return true;
@@ -100,10 +93,10 @@ export function useCollectionController() {
   }, [perTypeCards, debouncedSearch, setFilter, ownedOnly, collection.quantityFor, tab, isAllTab]);
 
   const allTabFiltered = useMemo(() => {
-    const q = debouncedSearch.trim().toLowerCase();
+    const matches = createCardSearchPredicate(debouncedSearch);
     const result = allCatalogQuery.cards.filter(({ card, catalogType }) => {
       const collectionType = CATALOG_TYPE_BY_SLUG[catalogType].collectionType;
-      if (q && !cardMatchesSearchQuery(card, q)) return false;
+      if (!matches(card)) return false;
       if (setFilter && String(card.set ?? '') !== setFilter) return false;
       if (ownedOnly && collection.quantityFor(card.id, collectionType) <= 0) return false;
       return true;
@@ -171,11 +164,11 @@ export function useCollectionController() {
   const catalogError = (isAllTab ? allCatalogQuery.isError : catalogQuery.isError) || collection.isError;
   const retryCatalog = () => { if (isAllTab) allCatalogQuery.retry(); else void catalogQuery.refetch(); collection.retry(); };
 
-  return { cardActions: host.cardActions, isGuest: host.identity.isGuest, catalogError, retryCatalog, isMobile, colRef, typeTabsRef, collection, tab, setTab, search, setSearch, setFilter, setSetFilter, ownedOnly, setOwnedOnly, page, setPage, selected, setSelectedCatalogType, closeCardDetail, isAllTab, pageSize, activeCatalogType, activeCollectionType, sets: setsQuery.data ?? [], setNameLookup, filtered, pageGridCards, pageAllItems, isLoading, selectCard, quantityForItem };
+  return { cardActions: host.cardActions, isGuest: host.identity.isGuest, catalogError, retryCatalog, isMobile, colRef, typeTabsRef, collection, tab, setTab, search, setFilter, setSetFilter, ownedOnly, setOwnedOnly, page, setPage, selected, setSelectedCatalogType, closeCardDetail, isAllTab, pageSize, activeCatalogType, activeCollectionType, sets: setsQuery.data ?? [], setNameLookup, filtered, pageGridCards, pageAllItems, isLoading, selectCard, quantityForItem };
 }
 
 export function CollectionView({ model }: { model: ReturnType<typeof useCollectionController> }) {
- const { cardActions, isGuest, catalogError, retryCatalog, isMobile, colRef, typeTabsRef, collection, tab, setTab, search, setSearch, setFilter, setSetFilter, ownedOnly, setOwnedOnly, page, setPage, selected, setSelectedCatalogType, closeCardDetail, isAllTab, pageSize, activeCatalogType, activeCollectionType, sets, setNameLookup, filtered, pageGridCards, pageAllItems, isLoading, selectCard, quantityForItem } = model;
+ const { cardActions, isGuest, catalogError, retryCatalog, isMobile, colRef, typeTabsRef, collection, tab, setTab, search, setFilter, setSetFilter, ownedOnly, setOwnedOnly, page, setPage, selected, setSelectedCatalogType, closeCardDetail, isAllTab, pageSize, activeCatalogType, activeCollectionType, sets, setNameLookup, filtered, pageGridCards, pageAllItems, isLoading, selectCard, quantityForItem } = model;
 
 
   return (
@@ -191,16 +184,12 @@ export function CollectionView({ model }: { model: ReturnType<typeof useCollecti
             </div>
           </div>
           <div className="col__controls">
-            <div className="col__search">
-              <IconSearch className="col__search-icon" />
-              <input
-                type="search"
-                placeholder="Search name, artist, mission set, card text, or foil…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label="Search collection"
-              />
-            </div>
+            <KeywordSearchField
+              className="col__search"
+              label="Search collection"
+              placeholder="Search name, artist, mission set, card text, or foil…"
+              search={search}
+            />
             <div className="col__set">
               <label className="sr-only" htmlFor="col-set-filter">Set</label>
               <select

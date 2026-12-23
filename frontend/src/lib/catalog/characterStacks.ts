@@ -1,7 +1,7 @@
 import type { CatalogCard, CatalogType } from '../api/types';
 import {
   cardDisplayName,
-  cardMatchesSearchQuery,
+  createCardSearchPredicate,
   compareCatalogCards,
   compareCharacterNames,
 } from './catalogTypeMap';
@@ -98,10 +98,6 @@ export function filterCharacterStacks(
   stacks: CharacterStack[],
   searchQuery: string,
 ): CharacterStack[] {
-  const q = searchQuery.trim();
-  if (!q) return stacks;
-
-  return stacks.filter((stack) =>
-    cardMatchesSearchQuery({ name: stack.characterName }, q),
-  );
+  const matches = createCardSearchPredicate(searchQuery);
+  return stacks.filter((stack) => matches({ name: stack.characterName }));
 }

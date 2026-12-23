@@ -4,7 +4,7 @@ Browse, search, filter, and sort the full modern OverPower catalog.
 
 ## Controls
 - **Search** by artist, card name, linked character or location name, mission-set name, or card text including inherent abilities
-  (debounced, header bar; `cardMatchesSearchQuery` in `catalogTypeMap`).
+  (debounced header bar with keyword syntax and Search tips).
   Aspects match their linked location in Database, Collection, and Add Cards; for example,
   "street", "Chicago", or "Streets of Chicago" finds Fragile Insignificant Beings (#376).
   Skybound Hidden Danger (#379) also matches both "Green Farm" (printed typo) and

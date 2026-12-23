@@ -35,8 +35,8 @@ describe('GET /api/v1/community/decks search', () => {
 
   afterAll(async () => {
     const dataSource = DataSourceConfig.getInstance();
-    await dataSource.getDeckRepository().deleteDeck(deck.id);
-    await dataSource.getUserRepository().deleteUser(owner.id);
+    if (deck) await dataSource.getDeckRepository().deleteDeck(deck.id);
+    if (owner) await dataSource.getUserRepository().deleteUser(owner.id);
   });
 
   it('matches deck titles and owner usernames', async () => {
@@ -51,5 +51,18 @@ describe('GET /api/v1/community/decks search', () => {
 
     expect(byDeckName.body.data.map((item: { metadata: { id: string } }) => item.metadata.id)).toContain(deck.id);
     expect(byUsername.body.data.map((item: { metadata: { id: string } }) => item.metadata.id)).toContain(deck.id);
+  });
+
+  it('applies Boolean terms across fields, keeps quoted fields exact, and treats wildcard characters literally', async () => {
+    const matchingIds = async (search: string) => {
+      const response = await request(app).get('/api/v1/community/decks').query({ search, searchMode: 'keywords' }).expect(200);
+      return response.body.data.map((item: { metadata: { id: string } }) => item.metadata.id);
+    };
+
+    expect(await matchingIds(`("community search deck" | nonexistent) & ${owner.name} -limited`)).toContain(deck.id);
+    expect(await matchingIds(`"communit search" ${owner.name}`)).not.toContain(deck.id);
+    expect(await matchingIds(`"search deck ${owner.name}"`)).not.toContain(deck.id);
+    expect(await matchingIds(`"community search deck" -${owner.name}`)).not.toContain(deck.id);
+    expect(await matchingIds(`% ${owner.name}`)).not.toContain(deck.id);
   });
 });

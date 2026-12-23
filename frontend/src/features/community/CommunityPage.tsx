@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { KeywordSearchField } from '../../components/KeywordSearchField/KeywordSearchField';
+import { useKeywordSearch } from '../../lib/search/useKeywordSearch';
+import { useEffect, useRef, useState } from 'react';
 
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -30,7 +32,7 @@ import { LoadingState } from '../../components/LoadingState';
 
 import { EmptyState } from '../../components/EmptyState';
 
-import { IconUsers, IconTrophy, IconHeart, IconSearch, IconCards } from '../../components/icons';
+import { IconUsers, IconTrophy, IconHeart, IconCards } from '../../components/icons';
 
 import type { DeckListItem, PreconstructedDeckGroup } from '../../lib/api/types';
 
@@ -126,21 +128,9 @@ export default function CommunityPage() {
 
 
 
-  const [searchInput, setSearchInput] = useState('');
+  const keywordSearch = useKeywordSearch(300);
 
-  const [search, setSearch] = useState('');
-
-
-
-  // Debounce the search input so typing doesn't spam the feed endpoint.
-
-  useEffect(() => {
-
-    const t = setTimeout(() => setSearch(searchInput.trim()), 300);
-
-    return () => clearTimeout(t);
-
-  }, [searchInput]);
+  const search = keywordSearch.applied.text;
 
 
 
@@ -528,33 +518,12 @@ export default function CommunityPage() {
 
           {activeTab === 'community' ? (
 
-            <form
-
+            <KeywordSearchField
               className="community__search"
-
-              role="search"
-
-              onSubmit={(e: FormEvent) => e.preventDefault()}
-
-            >
-
-              <IconSearch />
-
-              <input
-
-                type="search"
-
-                placeholder="Search deck names, users, characters, or locations"
-
-                value={searchInput}
-
-                onChange={(e) => setSearchInput(e.target.value)}
-
-                aria-label="Search community decks by deck name, user, character, or location"
-
-              />
-
-            </form>
+              label="Search community decks by deck name, user, character, or location"
+              placeholder="Search deck names, users, characters, or locations"
+              search={keywordSearch}
+            />
 
           ) : null}
 

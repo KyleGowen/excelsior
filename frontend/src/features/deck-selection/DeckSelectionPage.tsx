@@ -1,3 +1,5 @@
+import { KeywordSearchField } from '../../components/KeywordSearchField/KeywordSearchField';
+import { useKeywordSearch } from '../../lib/search/useKeywordSearch';
 import { useMemo, useRef, useState, useEffect, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -47,13 +49,12 @@ import {
   IconUsers,
   IconTrophy,
   IconCards,
-  IconSearch,
 } from '../../components/icons';
 import type { DeckListItem, DeckMetadata, PreconstructedDeckGroup } from '../../lib/api/types';
 import { ExportDeckPanel } from '../deck-editor/ExportDeckPanel';
 import { ImportDeckPanel } from './ImportDeckPanel';
 import { useDeckExportInput, createStubDeckExportInput } from './useDeckExportInput';
-import { matchDeckSearch, normalizeDeckSearch } from './matchDeckSearch';
+import { matchDeckSearch } from './matchDeckSearch';
 import './DeckSelectionPage.css';
 
 type DeckTab = 'mine' | 'favorites' | 'community' | 'preconstructed' | 'tournament';
@@ -188,12 +189,8 @@ export default function DeckSelectionPage() {
     el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }, [tab, showTabs]);
 
-  const [communitySearchInput, setCommunitySearchInput] = useState('');
-  const [communitySearch, setCommunitySearch] = useState('');
-  useEffect(() => {
-    const t = setTimeout(() => setCommunitySearch(communitySearchInput.trim()), 300);
-    return () => clearTimeout(t);
-  }, [communitySearchInput]);
+  const communityKeywordSearch = useKeywordSearch(300);
+  const communitySearch = communityKeywordSearch.applied.text;
 
   const favoritesQuery = useQuery({
     queryKey: favoritesQueryKey(viewerId),
@@ -220,7 +217,7 @@ export default function DeckSelectionPage() {
     staleTime: 10 * 60 * 1000,
   });
 
-  const [search, setSearch] = useState('');
+  const keywordSearch = useKeywordSearch(0);
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -266,7 +263,7 @@ export default function DeckSelectionPage() {
     gridStats.get(deck.metadata.id) ?? null;
 
   const decks = decksQuery.data ?? [];
-  const searchQuery = normalizeDeckSearch(search);
+  const searchQuery = keywordSearch.applied.expression;
   const filtered = useMemo(() => {
     const sorted = [...decks].sort((a, b) =>
       compareAlphabetically(a.metadata.name, b.metadata.name),
@@ -459,13 +456,12 @@ export default function DeckSelectionPage() {
           </div>
           {tab === 'mine' ? (
             <div className="dsel__actions">
-              <input
-                type="search"
+              <KeywordSearchField
                 className="dsel__search"
-                placeholder="Search by deck or card name"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label="Search decks"
+                label="Search decks"
+                placeholder="Search decks…"
+                search={keywordSearch}
+                showSearchIcon={false}
               />
               <div className="dsel__action-buttons">
                 <button
@@ -481,20 +477,12 @@ export default function DeckSelectionPage() {
               </div>
             </div>
           ) : tab === 'community' ? (
-            <form
+            <KeywordSearchField
               className="dsel__community-search"
-              role="search"
-              onSubmit={(e: FormEvent) => e.preventDefault()}
-            >
-              <IconSearch />
-              <input
-                type="search"
-                placeholder="Search deck names, users, characters, or locations"
-                value={communitySearchInput}
-                onChange={(e) => setCommunitySearchInput(e.target.value)}
-                aria-label="Search community decks by deck name, user, character, or location"
-              />
-            </form>
+              label="Search community decks by deck name, user, character, or location"
+              placeholder="Search deck names, users, characters, or locations"
+              search={communityKeywordSearch}
+            />
           ) : null}
         </header>
 

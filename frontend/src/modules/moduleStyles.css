@@ -8,6 +8,7 @@
 @import "../components/LoadingState/LoadingState.css";
 @import "../components/EmptyState/EmptyState.css";
 @import "../components/Checkbox/Checkbox.css";
+@import "../components/KeywordSearchField/KeywordSearchField.css";
 @import "../features/database/components/DbvFilterRail.css";
 @import "../features/database/components/SavedDatabaseViewsPanel.css";
 @import "../features/database/DatabasePage.css";

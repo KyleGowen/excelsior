@@ -15,11 +15,12 @@ interface UseAllCatalogCardsOptions {
   enabled?: boolean;
   /** When set, dedupe foil rows per catalog slug before merge (DBV All tab). */
   foilToBase?: Map<string, string>;
+  matchesCard?: (card: CatalogCard) => boolean;
 }
 
 export function useAllCatalogCards(options: UseAllCatalogCardsOptions = {}) {
   const hostOperation = useOptionalModuleHost()?.api.fetchCatalog ?? fetchCatalog;
-  const { enabled = true, foilToBase } = options;
+  const { enabled = true, foilToBase, matchesCard } = options;
 
   const queries = useQueries({
     queries: CATALOG_TYPES.map((meta) => ({
@@ -40,11 +41,12 @@ export function useAllCatalogCards(options: UseAllCatalogCardsOptions = {}) {
     const items: CatalogCardWithType[] = [];
     CATALOG_TYPES.forEach((meta, i) => {
       const raw = queries[i]?.data ?? [];
-      const list = foilToBase ? dedupeFoilCatalogCards(raw, foilToBase) : raw;
+      const matching = matchesCard ? raw.filter(matchesCard) : raw;
+      const list = foilToBase ? dedupeFoilCatalogCards(matching, foilToBase) : matching;
       list.forEach((card) => items.push({ card, catalogType: meta.type }));
     });
     return items;
-  }, [enabled, catalogDataSignature, foilToBase]);
+  }, [enabled, catalogDataSignature, foilToBase, matchesCard]);
 
   return { cards, isLoading, isError, retry: () => { void Promise.all(queries.map(query => query.refetch())); } };
 }

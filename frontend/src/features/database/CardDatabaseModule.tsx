@@ -1,3 +1,5 @@
+import { KeywordSearchField } from '../../components/KeywordSearchField/KeywordSearchField';
+import { useKeywordSearch } from '../../lib/search/useKeywordSearch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useModuleHost, useModuleDetailHistory } from '../../modules/ModuleHost';
@@ -15,7 +17,7 @@ import {
   DATABASE_TYPE_TABS,
   DBV_TAB_ORDER,
   cardMatchesDbvTab,
-  cardMatchesSearchQuery,
+  createCardSearchPredicate,
   compareDbvAllSetsCatalogCards,
   compareDbvCatalogCards,
   isLandscapeCatalogType,
@@ -67,15 +69,6 @@ const PAGE_SIZE_ALL = 48;
 // invalidated data still uses the host's HTTP-cache-bypassing operation.
 const DETAIL_CATALOG_STALE_TIME = 60 * 1000;
 
-function useDebounced<T>(value: T, delay = 250): T {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return v;
-}
-
 export function useCardDatabaseController() {
   const { isMobile } = useLayoutMode();
   const host = useModuleHost();
@@ -85,7 +78,7 @@ export function useCardDatabaseController() {
   const dbRef = useRef<HTMLDivElement>(null);
   const typeTabsRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<DbvTabSelection>('characters');
-  const [search, setSearch] = useState('');
+  const search = useKeywordSearch();
   const [setFilter, setSetFilter] = useState('');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<CatalogCard | null>(null);
@@ -109,7 +102,7 @@ export function useCardDatabaseController() {
   /** Pin catalog/deck type to the selected card so tab switches cannot miscategorize adds. */
   const detailCatalogType = selected ? selectedCatalogType : activeCatalogType;
 
-  const debouncedSearch = useDebounced(search);
+  const debouncedSearch = search.applied.expression;
   const dbvFilters = useDbvFilters(tabCatalogType ?? 'characters');
 
   const savedViewsQuery = useQuery({
@@ -142,9 +135,11 @@ export function useCardDatabaseController() {
     [setsQuery.data],
   );
 
+  const matchesSearch = useMemo(() => createCardSearchPredicate(debouncedSearch), [debouncedSearch]);
   const allCatalogQuery = useAllCatalogCards({
     enabled: isAllTab,
     foilToBase: foilLookup.foilToBase,
+    matchesCard: matchesSearch,
   });
 
   const detailCatalogCached = queryClient.getQueryData<CatalogCard[]>(['catalog', detailCatalogType]);
@@ -221,14 +216,14 @@ export function useCardDatabaseController() {
 
   const gridPrintingSelection = useMemo(() => {
     if (isAllTab) return [];
-    const q = debouncedSearch.trim().toLowerCase();
     const catalogType = tabCatalogType!;
-    const searchAndSetMatches = perTypeCards.filter((c) => {
+    const matching = (catalogQuery.data ?? []).filter((c) => {
       if (!cardMatchesDbvTab(c, tab)) return false;
-      if (q && !cardMatchesSearchQuery(c, q)) return false;
+      if (!matchesSearch(c)) return false;
       if (setFilter && String(c.set ?? '') !== setFilter) return false;
       return true;
     });
+    const searchAndSetMatches = dedupeFoilCatalogCards(matching, foilLookup.foilToBase);
     if (hideAltsFilter) {
       return dedupeToDefaultCatalogCards(searchAndSetMatches, catalogType, setFilter || undefined);
     }
@@ -236,7 +231,7 @@ export function useCardDatabaseController() {
       cards: searchAndSetMatches,
       variantIdsByRepresentative: new Map(searchAndSetMatches.map((card) => [card.id, [card.id]])),
     };
-  }, [perTypeCards, debouncedSearch, setFilter, tab, tabCatalogType, hideAltsFilter, isAllTab]);
+  }, [catalogQuery.data, matchesSearch, foilLookup.foilToBase, setFilter, tab, tabCatalogType, hideAltsFilter, isAllTab]);
 
   const gridFiltered = useMemo(() => {
     if (isAllTab || Array.isArray(gridPrintingSelection)) return [];
@@ -255,15 +250,13 @@ export function useCardDatabaseController() {
   }, [gridPrintingSelection, setFilter, tabCatalogType, dbvFilters.state, hasFoilFilter, foilLookup.baseToFoil, isAllTab]);
 
   const allTabFiltered = useMemo(() => {
-    const q = debouncedSearch.trim().toLowerCase();
     const result = allCatalogQuery.cards.filter(({ card }) => {
-      if (q && !cardMatchesSearchQuery(card, q)) return false;
       if (setFilter && String(card.set ?? '') !== setFilter) return false;
       return true;
     });
     result.sort((a, b) => compareAllCatalogCards(a.card, b.card));
     return result;
-  }, [allCatalogQuery.cards, debouncedSearch, setFilter]);
+  }, [allCatalogQuery.cards, setFilter]);
 
   const filtered = isAllTab ? allTabFiltered : gridFiltered;
 
@@ -321,12 +314,12 @@ export function useCardDatabaseController() {
 
   const currentSavedViewState = useMemo(() => captureSavedDatabaseViewState({
     tab,
-    search,
+    search: search.value,
     setFilter,
     filters: dbvFilters.state,
     hasFoilFilter,
     hideAltsFilter,
-  }), [tab, search, setFilter, dbvFilters.state, hasFoilFilter, hideAltsFilter]);
+  }), [tab, search.value, setFilter, dbvFilters.state, hasFoilFilter, hideAltsFilter]);
 
   const startSavedViewDraft = () => {
     if (!savedViewsQuery.data || savedViewsQuery.data.count >= savedViewsQuery.data.max) return;
@@ -360,7 +353,7 @@ export function useCardDatabaseController() {
     const targetCatalogType = dbvCatalogTypeForTab(normalized.state.tab) ?? 'characters';
     dbvFilters.hydrateState(normalized.state.filters, targetCatalogType);
     setTab(normalized.state.tab);
-    setSearch(normalized.state.search);
+    search.setValue(normalized.state.search);
     setSetFilter(normalized.state.setFilter);
     setHasFoilFilter(normalized.state.hasFoilFilter);
     setHideAltsFilter(normalized.state.hideAltsFilter);
@@ -381,11 +374,11 @@ export function useCardDatabaseController() {
   const catalogError = (isAllTab ? allCatalogQuery.isError : catalogQuery.isError);
   const retryCatalog = () => { if (isAllTab) allCatalogQuery.retry(); else void catalogQuery.refetch(); };
 
-  return { cardActions: host.cardActions, isGuest: host.identity.isGuest, catalogError, retryCatalog, isMobile, isAdmin, dbRef, typeTabsRef, tab, setTab, search, setSearch, setFilter, setSetFilter, page, setPage, selected, setSelectedCatalogType, filterRailCollapsed, setFilterRailCollapsed, mobileFilterPaneExpanded, setMobileFilterPaneExpanded, hasFoilFilter, setHasFoilFilter, hideAltsFilter, setHideAltsFilter, savedViewsOpen, setSavedViewsOpen, savedViewCreateRequest, activeSavedViewId, recallNotice, closeCardDetail, isAllTab, pageSize, activeCatalogType, detailCatalogType, dbvFilters, savedViews: { data: savedViewsQuery.data, isLoading: savedViewsQuery.isLoading, isError: savedViewsQuery.isError }, sets: setsQuery.data ?? [], foilLookup, setNameLookup, detailTypeCatalogCards, detailPrintingRows, viewPrintingInDetail, perTypeCards, filtered, pageGridCards, pageAllItems, isLoading, isError, detailCollectionType, selectCard, startSavedViewDraft, recallSavedView, savedViewsAtLimit, savedViewsTooltipId };
+  return { cardActions: host.cardActions, isGuest: host.identity.isGuest, catalogError, retryCatalog, isMobile, isAdmin, dbRef, typeTabsRef, tab, setTab, search, setFilter, setSetFilter, page, setPage, selected, setSelectedCatalogType, filterRailCollapsed, setFilterRailCollapsed, mobileFilterPaneExpanded, setMobileFilterPaneExpanded, hasFoilFilter, setHasFoilFilter, hideAltsFilter, setHideAltsFilter, savedViewsOpen, setSavedViewsOpen, savedViewCreateRequest, activeSavedViewId, recallNotice, closeCardDetail, isAllTab, pageSize, activeCatalogType, detailCatalogType, dbvFilters, savedViews: { data: savedViewsQuery.data, isLoading: savedViewsQuery.isLoading, isError: savedViewsQuery.isError }, sets: setsQuery.data ?? [], foilLookup, setNameLookup, detailTypeCatalogCards, detailPrintingRows, viewPrintingInDetail, perTypeCards, filtered, pageGridCards, pageAllItems, isLoading, isError, detailCollectionType, selectCard, startSavedViewDraft, recallSavedView, savedViewsAtLimit, savedViewsTooltipId };
 }
 
 export function CardDatabaseView({ model }: { model: ReturnType<typeof useCardDatabaseController> }) {
- const { cardActions, isGuest, catalogError, retryCatalog, isMobile, isAdmin, dbRef, typeTabsRef, tab, setTab, search, setSearch, setFilter, setSetFilter, page, setPage, selected, setSelectedCatalogType, filterRailCollapsed, setFilterRailCollapsed, mobileFilterPaneExpanded, setMobileFilterPaneExpanded, hasFoilFilter, setHasFoilFilter, hideAltsFilter, setHideAltsFilter, savedViewsOpen, setSavedViewsOpen, savedViewCreateRequest, activeSavedViewId, recallNotice, closeCardDetail, isAllTab, pageSize, activeCatalogType, detailCatalogType, dbvFilters, savedViews, sets, foilLookup, setNameLookup, detailTypeCatalogCards, detailPrintingRows, viewPrintingInDetail, perTypeCards, filtered, pageGridCards, pageAllItems, isLoading, isError, detailCollectionType, selectCard, startSavedViewDraft, recallSavedView, savedViewsAtLimit, savedViewsTooltipId } = model;
+ const { cardActions, isGuest, catalogError, retryCatalog, isMobile, isAdmin, dbRef, typeTabsRef, tab, setTab, search, setFilter, setSetFilter, page, setPage, selected, setSelectedCatalogType, filterRailCollapsed, setFilterRailCollapsed, mobileFilterPaneExpanded, setMobileFilterPaneExpanded, hasFoilFilter, setHasFoilFilter, hideAltsFilter, setHideAltsFilter, savedViewsOpen, setSavedViewsOpen, savedViewCreateRequest, activeSavedViewId, recallNotice, closeCardDetail, isAllTab, pageSize, activeCatalogType, detailCatalogType, dbvFilters, savedViews, sets, foilLookup, setNameLookup, detailTypeCatalogCards, detailPrintingRows, viewPrintingInDetail, perTypeCards, filtered, pageGridCards, pageAllItems, isLoading, isError, detailCollectionType, selectCard, startSavedViewDraft, recallSavedView, savedViewsAtLimit, savedViewsTooltipId } = model;
 
 
   return (
@@ -394,16 +387,12 @@ export function CardDatabaseView({ model }: { model: ReturnType<typeof useCardDa
         <header className="db__header">
           <h1 className="db__title"><IconDatabase /> Card Database</h1>
           <div className="db__header-controls">
-            <div className="db__search">
-              <IconSearch className="db__search-icon" />
-              <input
-                type="search"
-                placeholder="Search name, artist, mission set, or card text…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label="Search cards"
-              />
-            </div>
+            <KeywordSearchField
+              className="db__search"
+              label="Search cards"
+              placeholder="Search name, artist, mission set, or card text…"
+              search={search}
+            />
             <div className="db__set">
               <label className="sr-only" htmlFor="db-set-filter">Set</label>
               <select
@@ -429,7 +418,7 @@ export function CardDatabaseView({ model }: { model: ReturnType<typeof useCardDa
                     type="button"
                     className="db__saved-view-btn"
                     onClick={startSavedViewDraft}
-                    disabled={savedViewsAtLimit || savedViews.isLoading || savedViews.isError}
+                    disabled={Boolean(search.error) || savedViewsAtLimit || savedViews.isLoading || savedViews.isError}
                   >
                     <IconBookmark /> Save this view
                   </button>

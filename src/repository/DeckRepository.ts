@@ -1,5 +1,14 @@
 import { Deck, UIPreferences, DeckCard, PreconstructedDeckRecord } from '../types';
 
+import type { SearchExpression } from '../search/keywordSearch';
+
+export interface CommunityDeckSearchOptions {
+  search: string;
+  expression?: SearchExpression;
+  limit?: number;
+  excludeUserIds?: string[];
+}
+
 export interface DeckRepository {
   createImportedDeck?(userId:string, input: { name:string; description:string; cards:Array<{type:DeckCard['type'];cardId:string;quantity:number;exclude_from_draw?:boolean}>; isValid:boolean; limited:boolean; reserveCharacterId:string|null; cardCount:number; threat:number }):Promise<Deck>;
   // Initialization
@@ -38,7 +47,7 @@ export interface DeckRepository {
 
   // Community feed / public profiles / favorites
   getCommunityFeedDecks(opts?: { limit?: number; excludeUserIds?: string[] }): Promise<Deck[]>;
-  searchCommunityDecks(opts: { search: string; limit?: number; excludeUserIds?: string[] }): Promise<Deck[]>;
+  searchCommunityDecks(opts: CommunityDeckSearchOptions): Promise<Deck[]>;
   getPublicDecksByUserId(userId: string): Promise<Deck[]>;
   getPublicDecksByIds(ids: string[]): Promise<Deck[]>;
   getPublicLegalDecksByUserId(userId: string, orderBy?: 'created_at' | 'updated_at'): Promise<Deck[]>;

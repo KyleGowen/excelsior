@@ -4,7 +4,7 @@ import type { CatalogCard, CatalogType } from '../../../frontend/src/lib/api/typ
 import { buildFoilCardMapLookup } from '../../../frontend/src/lib/catalog/foilCatalog';
 import { prepareAddCardsCatalogList, dedupeToDefaultCatalogCards, resolveDefaultCardForDeckAdd } from '../../../frontend/src/lib/catalog/defaultCatalogCards';
 import { collectPrintingsForCard } from '../../../frontend/src/lib/catalog/cardPrintings';
-import { cardMatchesSearchQuery } from '../../../frontend/src/lib/catalog/catalogTypeMap';
+import { cardMatchesSearchQuery, createCardSearchPredicate } from '../../../frontend/src/lib/catalog/catalogTypeMap';
 import { specialCardMatchesCharacter } from '../../../frontend/src/lib/catalog/characterStacks';
 const foil = [{ baseCardId: 'base', foilCardId: 'foil', cardType: 'power' }, { baseCardId: 'base', foilCardId: 'promo', cardType: 'power' }];
 const lookup = buildFoilCardMapLookup(foil);
@@ -30,6 +30,14 @@ describe('M4 catalog presentation compatibility', () => {
     const raw = preferred ? powers.filter(card => card.set === preferred) : powers;
     const enriched = present(powers, 'power-cards').filter(card => raw.some(row => row.id === card.id));
     expect(ids(dedupeToDefaultCatalogCards(enriched, 'power-cards', preferred).cards)).toEqual(ids(characterized.dedupeToDefaultCatalogCards(raw, 'power-cards', preferred).cards));
+  });
+  it('keeps the foil visible when only that printing matches a grouped keyword search', () => {
+    const rows = present(powers, 'power-cards');
+    const result = prepareAddCardsCatalogList(
+      rows, 'power-cards', lookup.foilToBase, 'ERB', createCardSearchPredicate('foil & "7 - combat"'),
+    );
+    expect(ids(result.cards)).toContain('foil');
+    expect(result.variantIdsByRepresentative.get('foil')).toEqual(expect.arrayContaining(['base', 'foil']));
   });
   it('preserves printing-picker results including cross-set foil promos', () => {
     const rows = present(powers, 'power-cards');

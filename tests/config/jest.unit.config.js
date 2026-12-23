@@ -10,7 +10,10 @@ module.exports = {
   transform: {
     '\\.(png|webp)$': '<rootDir>/tests/helpers/browserAssetTransform.cjs',
     '^.+\\.ts$': 'ts-jest',
+    '/node_modules/(parse5|entities)/.+\\.js$': '<rootDir>/tests/helpers/jestHtmlParserTransform.cjs',
   },
+  // Patched parse5 and entities ship ESM. Jest on Node 20 loads jsdom as CommonJS.
+  transformIgnorePatterns: ['/node_modules/(?!parse5/|entities/)'],
   collectCoverageFrom: [
     'src/**/*.ts',
     '!src/**/*.d.ts',

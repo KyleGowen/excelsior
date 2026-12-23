@@ -86,47 +86,11 @@
 
 /* Community-tab search — pill input matching DBV search. */
 .dsel__community-search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-3);
-  min-width: 360px;
+  min-width: min(360px, 100%);
   flex: 1 1 460px;
-  background: var(--color-bg-input, var(--color-bg-panel));
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  transition: border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-.dsel__community-search:focus-within {
-  border-color: var(--color-border-accent);
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
-}
-.dsel__community-search svg {
-  color: var(--color-text-muted);
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-}
-.dsel__community-search input {
-  border: none;
-  background: transparent;
-  color: var(--color-text);
-  padding: var(--space-2) 0;
-  width: 100%;
-  outline: none;
-  font-size: var(--font-size-sm);
-}
-.dsel__community-search input:focus {
-  border-color: transparent;
-  box-shadow: none;
 }
 .dsel__search {
-  width: 244px;
-  min-width: 0;
-  padding: 4px 12px;
-  font-size: var(--font-size-sm);
-  border-radius: var(--radius-full);
+  width: 220px;
 }
 
 .dsel__action-buttons {

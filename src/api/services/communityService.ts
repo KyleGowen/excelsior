@@ -4,15 +4,13 @@ import { resolveUserDisplayName } from '../../utils/resolveUserDisplayName';
 import type { PreconstructedDeckGroupV1DataDto } from '../dto/v1/PreconstructedDeckGroupV1DataDto';
 import type { PublicUserProfileV1DataDto } from '../dto/v1/PublicUserProfileV1DataDto';
 import { topdeckProfileUrl } from '../../utils/topdeckProfile';
+import type { CommunityDeckSearchOptions } from '../../repository/DeckRepository';
+import type { SearchExpression } from '../../search/keywordSearch';
 
 /** Deck reads/writes needed by the community + favorites + public-profile features. */
 export interface CommunityDeckRepository {
   getCommunityFeedDecks(opts?: { limit?: number; excludeUserIds?: string[] }): Promise<Deck[]>;
-  searchCommunityDecks(opts: {
-    search: string;
-    limit?: number;
-    excludeUserIds?: string[];
-  }): Promise<Deck[]>;
+  searchCommunityDecks(opts: CommunityDeckSearchOptions): Promise<Deck[]>;
   getPublicDecksByUserId(userId: string): Promise<Deck[]>;
   getPublicDecksByIds(ids: string[]): Promise<Deck[]>;
   getPreconstructedDecks(): Promise<PreconstructedDeckRecord[]>;
@@ -122,13 +120,15 @@ export class CommunityService {
   /** Community feed (no search → 20 most-recent; with search → deck, owner, or card-name match). */
   async getCommunityDecks(
     viewerUserId: string | null,
-    search?: string
+    search?: string,
+    expression?: SearchExpression,
   ): Promise<EnrichedDeckListItem[]> {
     const trimmed = (search ?? '').trim();
     const decks = trimmed
       ? await this.deckRepository.searchCommunityDecks({
           search: trimmed,
           excludeUserIds: this.excludeUserIds,
+          ...(expression ? { expression } : {}),
         })
       : await this.deckRepository.getCommunityFeedDecks({
           limit: 20,

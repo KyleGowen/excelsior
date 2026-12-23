@@ -1,7 +1,6 @@
 import type { CatalogCard, CatalogType } from '../../lib/api/types';
 import {
-  cardMatchesArtist,
-  cardMatchesSearchQuery,
+  createCardSearchPredicate,
   compareCatalogCards,
   CATALOG_TYPES,
   isAnyCharacterSpecialCard,
@@ -17,9 +16,10 @@ import {
   catalogTypeSupportsHideUnusables,
 } from '../../lib/deck-usability';
 import type { AddCardsSection } from './addCardsCatalog';
+import type { SearchExpression } from '../../../../src/search/keywordSearch';
 
 export interface AddCardsFilterOptions {
-  searchQuery: string;
+  searchQuery: SearchExpression | string | null;
   setFilter: string;
   hideUnusables: boolean;
   usableByIdentity?: ReadonlyMap<string, boolean>;
@@ -76,10 +76,15 @@ export function cardPassesAddCardsFilters(
   catalogType: CatalogType,
   options: AddCardsFilterOptions,
 ): boolean {
-  if (!cardPassesSpecialScope(card, catalogType, options)) return false;
+  return createCardSearchPredicate(options.searchQuery)(card) && cardPassesAddCardsConstraints(card, catalogType, options);
+}
 
-  const q = options.searchQuery.trim();
-  if (q && !cardMatchesSearchQuery(card, q)) return false;
+function cardPassesAddCardsConstraints(
+  card: CatalogCard,
+  catalogType: CatalogType,
+  options: AddCardsFilterOptions,
+): boolean {
+  if (!cardPassesSpecialScope(card, catalogType, options)) return false;
   if (!matchesSetFilter(card, options.setFilter)) return false;
   if (options.dynamicFilters && !cardMatchesDbvFilters(card, catalogType, options.dynamicFilters)) {
     return false;
@@ -102,7 +107,8 @@ export function filterAndSortTypeCardsWithOptions(
   catalogType: CatalogType,
   options: AddCardsFilterOptions,
 ): CatalogCard[] {
-  const result = cards.filter((c) => cardPassesAddCardsFilters(c, catalogType, options));
+  const matches = createCardSearchPredicate(options.searchQuery);
+  const result = cards.filter((c) => matches(c) && cardPassesAddCardsConstraints(c, catalogType, options));
   result.sort((a, b) =>
     catalogType === 'special-cards' && options.specialScope === 'any-character'
       ? compareAnyCharacterSpecialCards(a, b)
@@ -119,10 +125,11 @@ export function buildAddCardsSectionsWithOptions(
   options: AddCardsFilterOptions,
 ): AddCardsSection[] {
   const sections: AddCardsSection[] = [];
+  const matches = createCardSearchPredicate(options.searchQuery);
 
   for (const meta of CATALOG_TYPES) {
     const raw = cardsByType[meta.type] ?? [];
-    const filtered = raw.filter((c) => cardPassesAddCardsFilters(c, meta.type, options));
+    const filtered = raw.filter((c) => matches(c) && cardPassesAddCardsConstraints(c, meta.type, options));
     if (filtered.length === 0) continue;
     filtered.sort((a, b) => compareCatalogCards(a, b, meta.type));
     sections.push({ meta, cards: filtered });
@@ -131,16 +138,16 @@ export function buildAddCardsSectionsWithOptions(
   return sections;
 }
 
-export function filterCharacterStackForDisplay(
+function filterCharacterStackForDisplay(
   stack: CharacterStack,
   options: AddCardsFilterOptions,
 ): CharacterStack | null {
-  const characterVisible = cardPassesAddCardsFilters(stack.character, 'characters', options);
+  const characterVisible = cardPassesAddCardsConstraints(stack.character, 'characters', options);
   const specials = stack.specials.filter((c) =>
-    cardPassesAddCardsFilters(c, 'special-cards', options),
+    cardPassesAddCardsConstraints(c, 'special-cards', options),
   );
   const advancedUniverse = stack.advancedUniverse.filter((c) =>
-    cardPassesAddCardsFilters(c, 'advanced-universe', options),
+    cardPassesAddCardsConstraints(c, 'advanced-universe', options),
   );
 
   const anyVisible = characterVisible || specials.length > 0 || advancedUniverse.length > 0;
@@ -157,62 +164,34 @@ export function filterCharacterStacksWithOptions(
   stacks: CharacterStack[],
   options: AddCardsFilterOptions,
 ): CharacterStack[] {
-  const q = options.searchQuery.trim();
-  const cardOptions = { ...options, searchQuery: '' };
+  const matches = createCardSearchPredicate(options.searchQuery);
 
   const result: CharacterStack[] = [];
   for (const stack of stacks) {
-    const filtered = filterCharacterStackForDisplay(stack, cardOptions);
+    const filtered = filterCharacterStackForDisplay(stack, options);
     if (!filtered) continue;
-    const matches = !q || cardMatchesSearchQuery({ name: filtered.characterName }, q) ||
-      stackCardsInAddOrder(filtered).some(({ card, catalogType }) =>
-        cardMatchesArtist(card, q) && cardPassesAddCardsFilters(card, catalogType, cardOptions),
-      );
-    if (matches) result.push(filtered);
+    const matchesStack = stackCardsInAddOrder(filtered).some(({ card, catalogType }) =>
+      cardPassesAddCardsConstraints(card, catalogType, options) &&
+      matches({ name: filtered.characterName, artist: card.artist ?? null, is_foil: card.is_foil ?? false }),
+    );
+    if (matchesStack) result.push(filtered);
   }
   return result;
-}
-
-export function filterMissionSetForDisplay(
-  set: MissionSet,
-  options: AddCardsFilterOptions,
-): MissionSet | null {
-  const missions = set.missions.filter((c) => cardPassesAddCardsFilters(c, 'missions', options));
-  if (missions.length === 0) return null;
-  return { ...set, missions };
 }
 
 export function filterMissionSetsWithOptions(
   sets: MissionSet[],
   options: AddCardsFilterOptions,
-  opts?: { missionSetNameSearch?: boolean },
 ): MissionSet[] {
-  const q = options.searchQuery.trim().toLowerCase();
-  let working = sets;
-
-  if (q && opts?.missionSetNameSearch) {
-    working = sets.filter((set) => {
-      if (set.missionSetName.toLowerCase().includes(q)) return true;
-      return set.missions.some((card) => cardPassesAddCardsFilters(card, 'missions', options));
-    });
-  }
-
-  const cardOptions =
-    q && opts?.missionSetNameSearch ? { ...options, searchQuery: '' } : options;
-
+  const matches = createCardSearchPredicate(options.searchQuery);
   const result: MissionSet[] = [];
-  for (const set of working) {
-    const filtered = filterMissionSetForDisplay(set, cardOptions);
-    if (filtered) result.push(filtered);
+  for (const set of sets) {
+    const missions = set.missions.filter((card) => cardPassesAddCardsConstraints(card, 'missions', options));
+    if (missions.some((card) => matches({ ...card, mission_set: set.missionSetName }))) {
+      result.push({ ...set, missions });
+    }
   }
   return result;
-}
-
-/** Whether a stack has any card matching current filters (for counts). */
-export function stackMatchesFilters(stack: CharacterStack, options: AddCardsFilterOptions): boolean {
-  return stackCardsInAddOrder(stack).some(({ card, catalogType }) =>
-    cardPassesAddCardsFilters(card, catalogType, options),
-  );
 }
 
 export type { CatalogTypeMeta };
