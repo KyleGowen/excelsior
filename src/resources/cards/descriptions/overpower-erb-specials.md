@@ -96,7 +96,7 @@
 | Disrupting Supply Lines | Special Card | Angry Mob | Opponent must discard all placed Universe cards. **One Per Deck** | true | false | false | false |
 | Union Power | Special Card | Angry Mob | Acts as a level 8 MultiPower attack. If successful, Angry Mob's team is +2 to defense for remainder of battle. **One Per Deck** | true | false | false | false |
 | Online Cyber Attack | Special Card | Angry Mob | Acts as a level 7 Intelligence attack. If successful, Opponent may not use cards with an Intelligence icon to attack for remainder of battle. **One Per Deck** | true | false | false | false |
-| Ransom Your Secrets | Special Card | Angry Mob | Opponent must immediately, and after each Venture phase, reveal hand and play open handed for remainder of battle. After the turn, Opponent may discard any 2 cards, placed or in hand, to negate this card. **One Per Deck** | true | false | false | false |
+| Ransom Your Secrets | Special Card | Angry Mob | Opponent must immediately, and after each Venture Phase, reveal hand and play open handed for remainder of game. On their turn, Opponent may discard any 2 cards, placed or in hand, to negate this card. **One Per Deck** | true | false | false | false |
 
 ## Cthulhu
 

@@ -103,6 +103,15 @@ describe('December 2, 2026 card rulings and verified transcriptions', () => {
     }
   });
 
+  it('matches the printed duration and negation timing on Ransom Your Secrets', () => {
+    const card = specials.find(c => c.set === 'ERB' && c.set_number === '013');
+    expect(card).toMatchObject({
+      name: 'Ransom Your Secrets',
+      card_effect: 'Opponent must immediately, and after each Venture Phase, reveal hand and play open handed for remainder of game. On their turn, Opponent may discard any 2 cards, placed or in hand, to negate this card. **One Per Deck**',
+      one_per_deck: true,
+    });
+  });
+
   it.each([
     ['Network of Thieves', '045', "Acts as a level 6 Intelligence attack. If successful, target character must discard 2 cards of Opponent's choice. Cards must be placed to target or in hand."],
     ['Distracting Intervention', '051', "Play this card in front of Cthulhu or teammate. For remainder of game, target character may not be attacked until this card is attacked. This card may not be defended and is KO'd after 1 hit. May be played from Reserve."]
