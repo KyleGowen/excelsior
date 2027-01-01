@@ -28,6 +28,17 @@ const catalog = () => new Map(rows.map(([type, card]) => [`${type.replace(/-/g, 
 const parse = (raw: string) => parseTopDeckImport(raw, catalog());
 
 describe('structured TopDeck import', () => {
+  it.each(['Assist!', 'G.D.A. Agents'])('reads both SKY #360 attachment names with catalog title %s', name => {
+    const c = catalog();
+    c.set('special_agents', { id: 'agents', name, character: 'Any Character', set: 'SKY', set_number: '360', is_assist: true });
+    for (const title of ['Assist!', 'G.D.A. Agents']) {
+      const raw = `-- Location --\n1x G.D.A. Battleground [SKY] [Battleground]\n  → ${title} [SKY] (battleground special)`;
+      expect(parseTopDeckImport(raw, c)).toMatchObject({
+        ok: true, cards: [{ cardId: 'gda' }, { cardId: 'agents', quantity: 1 }],
+      });
+    }
+  });
+
   it('resolves the full reported deck against its catalog printings without changing the catalog', () => {
     // Public catalog snapshot, limited to this list's cards and same-name candidates.
     // Retains foil metadata omissions and the cross-type Trident collision.

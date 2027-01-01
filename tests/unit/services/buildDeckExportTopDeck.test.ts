@@ -121,6 +121,20 @@ describe('buildDeckExportTopDeck', () => {
     expect(buildDeckExportTopDeck(value)).toMatch(/^Cards: 55\/51 \| Threat: 76\/76\n/);
   });
 
+  it('exports the printed SKY #360 title even with the original Assist! catalog label', () => {
+    const value = input([
+      { type: 'battleground', catalog: { id: 'gda', name: 'Global Defense Agency', set: 'SKY' } },
+      { type: 'special', catalog: { id: 'agents', name: 'Assist!', character: 'Any Character', set: 'SKY', set_number: '360', is_assist: true } },
+      { type: 'special', catalog: { id: 'donald', name: 'Agent Donald', character: 'Any Character', set: 'SKY', set_number: '361', is_assist: true } },
+    ]);
+    const result = buildDeckExportTopDeck(value);
+    expect(result).toContain('  → G.D.A. Agents [SKY] (battleground special)');
+    expect(result).toContain('  → Agent Donald [SKY] (battleground special)');
+    expect(result).not.toContain('Assist!');
+    value.cards = value.cards.slice(1);
+    expect(buildDeckExportTopDeck(value)).toContain('1x ANY CHARACTER: assist: G.D.A. Agents [SKY]');
+  });
+
   it('nests only catalog-confirmed G.D.A. specials under their Battleground, preserving every copy', () => {
     const value = input([
       { type: 'battleground', catalog: { id: 'gda', name: 'Global Defense Agency', set: 'SKY' } },

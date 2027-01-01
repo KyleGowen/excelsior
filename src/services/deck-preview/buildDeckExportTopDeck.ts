@@ -35,8 +35,19 @@ function compactPowerTypes(value: string): string {
     .replace(/Multi[ -]?Power/gi, 'Multipower').replace(/Brute Force/gi, 'Bruteforce');
 }
 
+// V367 renamed the original SKY #360 seed. Older catalogs and copied lists
+// can still contain the subtype in place of the printed title.
+export function isTopDeckGdaAgents(type: string, card: CatalogCard): boolean {
+  return type === 'special' && text(card.set_number) === '360' && isGdaAnyCharacterSpecial(card);
+}
+
+function topDeckTitle(type: string, card: CatalogCard | undefined): string {
+  const title = text(cardDisplayName(card));
+  return card && title === 'Assist!' && isTopDeckGdaAgents(type, card) ? 'G.D.A. Agents' : title;
+}
+
 export function topDeckCardName(entry: DeckCardEntry, catalog: CatalogCard | undefined, type: string): string {
-  const name = text(cardDisplayName(catalog)) || text(entry.name) || 'Unknown Card';
+  const name = topDeckTitle(type, catalog) || text(entry.name) || 'Unknown Card';
   if (!catalog) return name;
   if (type === 'power') {
     return catalog.value != null && text(catalog.power_type)
@@ -124,7 +135,7 @@ export function buildDeckExportTopDeck({ cards, cardIndex, reserveCharacterId, t
     // This association is supported by the existing catalog rule, not guessed
     // from a card name or a pre-placement flag. Never duplicate attached copies.
     if (type === 'special' && catalog && isGdaAnyCharacterSpecial(catalog) && gdaBattlegrounds.length === 1) {
-      const attachedLabel = `${text(cardDisplayName(catalog))}${code ? ` [${code}]` : ''}`;
+      const attachedLabel = `${topDeckTitle(type, catalog)}${code ? ` [${code}]` : ''}`;
       if (entry.exclude_from_draw === true) {
         attach(gdaBattlegrounds[0]!.cardId, `${attachedLabel} [Pre-Placed]`, 1, 'battleground special');
         if (quantity > 1) attach(gdaBattlegrounds[0]!.cardId, attachedLabel, quantity - 1, 'battleground special');

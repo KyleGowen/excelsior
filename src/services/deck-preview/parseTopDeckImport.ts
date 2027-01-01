@@ -1,6 +1,6 @@
 import type { CatalogCard, DeckCardEntry } from './types';
 import { cardDisplayName, normalizeDeckCardType } from './catalog';
-import { topDeckCardName } from './buildDeckExportTopDeck';
+import { isTopDeckGdaAgents, topDeckCardName } from './buildDeckExportTopDeck';
 import { computePrePlacedFlags, isPrePlacedEligible } from './prePlaced';
 import { isGdaAnyCharacterSpecial, GLOBAL_DEFENSE_AGENCY_BATTLEGROUND_NAME } from '../deck-candidates/deckUsabilityUtils';
 
@@ -50,6 +50,7 @@ export function parseTopDeckImport(raw: string, resolved: Map<string, Record<str
     const candidate = { type, card };
     const formatted = topDeckCardName({ type, cardId: card.id, quantity: 1 }, card, type);
     const names = [formatted, cardDisplayName(card)];
+    if (isTopDeckGdaAgents(type, card)) names.push('G.D.A. Agents', 'Assist!', 'ANY CHARACTER: assist: Assist!');
     if (type === 'special') names.push(formatted.replace(/^ANY CHARACTER: (?:[A-Z]{2}|cata|assist|ambush): /, 'ANY CHARACTER: '));
     for (const name of new Set(names.filter(Boolean))) {
       const list = aliases.get(key(name)) ?? [];
