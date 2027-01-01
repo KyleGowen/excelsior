@@ -529,6 +529,10 @@ it('aborts a pending server draw on disposal and ignores its late result', async
  expect(document.querySelector('[aria-label="Drawn Hand"]')).toBeNull();
 });
 it('keeps a rejected draw closed and allows an explicit retry without changing the deck', async () => {
+ host.api.analyzeHand = jest.fn(async (input: Parameters<ModuleApi['analyzeHand']>[0]) => ({
+   schemaVersion: 1 as const, inputKey: evaluationInputKey(input), revision: input.revision,
+   ventureTotal: 5, duplicateCount: 0, duplicateCardIndexes: [],
+ }));
  host.api.drawDraft=jest.fn().mockRejectedValueOnce(new Error('Fictional draw failure')).mockImplementation(async(input:Parameters<ModuleApi['drawDraft']>[0])=>({schemaVersion:1,inputKey:evaluationInputKey(input),revision:input.revision,cards:[{type:'power',cardId:'fictional',quantity:1}]}));
  await mount(<DeckBuilderModule deckId="storybook-deck" readonly />);
  let draw:HTMLButtonElement|undefined;for(let i=0;i<30&&!draw;i++){await wait();draw=[...container.querySelectorAll('button')].find(b=>b.textContent?.includes('Draw Hand')&&!b.disabled);}expect(draw).toBeDefined();
@@ -536,6 +540,10 @@ it('keeps a rejected draw closed and allows an explicit retry without changing t
  expect(document.querySelector('[aria-label="Drawn Hand"]')).toBeNull();
  await act(async()=>draw!.click());await wait();expect(document.querySelector('[aria-label="Drawn Hand"]')).not.toBeNull();
  expect(host.api.drawDraft).toHaveBeenCalledTimes(2);
+ expect(host.api.analyzeHand).toHaveBeenCalledTimes(1);
+ const analysis = document.querySelector('[aria-label="Hand analysis"]');
+ expect(analysis?.textContent).toContain('Venture total5');
+ expect(analysis?.textContent).toContain('Duplicates0');
 });
 
 
