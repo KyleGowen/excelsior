@@ -40,7 +40,7 @@ describe('builder gateways with real production composition and PostgreSQL',()=>
  });
  it('denies persistence, admin and absent application identity; native player checks still apply',async()=>{
   await request(app).post(remote+'/guest/decks').set(SERVICE_HEADER,'Bearer '+token).send({name:'Never saved'}).expect(403);
-  await request(app).post(remote+'/admin/decks/hand-analysis').set(SERVICE_HEADER,'Bearer '+token).send({}).expect(403);
+  await request(app).post(remote+'/decks/hand-analysis').set(SERVICE_HEADER,'Bearer '+token).send({}).expect(403);
   await request(app).post(remote+'/decks/draw').send({draft}).expect(401);
   await request(app).put(native+'/api/v1/decks/fictional/cards').send({cards:[]}).expect(401);
   const after=JSON.stringify((await pool().query('SELECT (SELECT COUNT(*) FROM decks) AS decks,(SELECT COUNT(*) FROM users) AS users')).rows);expect(after).toBe(before);

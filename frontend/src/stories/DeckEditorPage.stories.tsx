@@ -126,6 +126,10 @@ export const GuestSharedLinkReadOnly: Story = {
     await canvas.findByText('Read-only', { exact: true });
     await expect(canvas.queryByRole('textbox', { name: 'Deck name' })).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: 'Add Cards' })).not.toBeInTheDocument();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Draw Hand' }));
+    const analysis = await canvas.findByRole('status', { name: 'Hand analysis' });
+    await expect(analysis).toHaveTextContent('Venture total');
+    await expect(analysis).toHaveTextContent('Duplicates');
     await expect(unexpectedGuestCopy).not.toHaveBeenCalled();
   },
 };

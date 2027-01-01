@@ -7,8 +7,8 @@ import { ExportDraftRequestBody } from './models/decks/ExportDraftRequestBody';
 import { AnalyzeHandRequestBody } from './models/decks/AnalyzeHandRequestBody';
 import { sendV1Success, sendV1Json } from './v1Envelope';
 import { createV1RateLimit } from './middleware/v1RateLimit';
-/** Stateless public previews; hand analysis is verified ADMIN identity only. */
-export function registerDeckPreviewV1HttpRoutes(router: Router, service: DeckDraftEvaluationService, authenticate: RequestHandler): void {
+/** Stateless public previews. */
+export function registerDeckPreviewV1HttpRoutes(router: Router, service: DeckDraftEvaluationService): void {
     const limit = createV1RateLimit({ routeKey:'deck-preview', budget:{ limit:120, windowMs:60000 } });
     const unavailable = (res: Parameters<RequestHandler>[1], error:unknown) => {
         if (error instanceof DraftStructureError) sendV1Json(res,400,null,[{ code:'DRAFT_STRUCTURE_INVALID', message:error.message }]);
@@ -38,9 +38,8 @@ export function registerDeckPreviewV1HttpRoutes(router: Router, service: DeckDra
         if (!input.success) { sendV1Json(res,400,null,[{code:'VALIDATION_ERROR',message:'Invalid export input'}]); return; }
         try { sendV1Success(res,await service.exportDraft(input.data.draft,input.data.display)); } catch(error) { unavailable(res,error); }
     });
-    router.post('/admin/decks/hand-analysis', authenticate, limit, async (req,res) => {
+    router.post('/decks/hand-analysis', limit, async (req,res) => {
         res.set('Cache-Control','no-store');
-        if (req.user?.role !== 'ADMIN') { sendV1Json(res,403,null,[{code:'FORBIDDEN',message:'Administrative analysis requires an administrator'}]); return; }
         const input = AnalyzeHandRequestBody.safeParse(req.body);
         if (!input.success) { sendV1Json(res,400,null,[{code:'VALIDATION_ERROR',message:'Invalid hand analysis input'}]); return; }
         try { sendV1Success(res,await service.analyzeHand(input.data.draft,input.data.hand)); } catch(error) { unavailable(res,error); }

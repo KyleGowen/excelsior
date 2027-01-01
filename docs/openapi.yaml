@@ -3282,12 +3282,12 @@ paths:
         '503':
           description: DRAFT_PREVIEW_UNAVAILABLE; retain draft, explicit retry
       security: []
-  /admin/decks/hand-analysis:
+  /decks/hand-analysis:
     post:
-      summary: Analyze available hand copies using a verified ADMIN player
+      summary: Analyze available hand copies for any viewer
+      security: []
       description: >-
-        Cache-Control: no-store. Shared preview budget 120/minute. Public preview POSTs are decks:read service operations;
-        administration remains unavailable to the application service adapter.
+        Cache-Control: no-store. Shared preview budget 120/minute. Excluded from the remote builder service gateway.
       requestBody:
         required: true
         content:
@@ -3312,10 +3312,6 @@ paths:
                       type: object
         '400':
           description: VALIDATION_ERROR or DRAFT_STRUCTURE_INVALID
-        '401':
-          description: UNAUTHORIZED
-        '403':
-          description: FORBIDDEN; ADMIN player required
         '429':
           description: RATE_LIMITED
         '503':

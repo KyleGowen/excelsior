@@ -19,7 +19,7 @@ export function deckbuilderCanonicalPath(path: string): string {
 }
 /** Native attribution preserves existing player checks; these operations are never exposed to BMG. */
 export function nativeDeckbuilderScope(method: string, path: string): ServiceScope | null {
-  if (isDeckbuilderPreview(method, path) || (method === 'POST' && path === '/api/v1/admin/decks/hand-analysis')) return 'decks:read';
+  if (isDeckbuilderPreview(method, path) || (method === 'POST' && path === '/api/v1/decks/hand-analysis')) return 'decks:read';
   const id = '[a-zA-Z0-9_-]{1,100}';
   if (method === 'GET' && (path === '/api/v1/decks/favorites' || new RegExp('^/api/v1/decks/' + id + '/full$').test(path))) return 'decks:read';
   if (new RegExp('^/api/v1/decks/' + id + '/favorite$').test(path) && ['POST', 'DELETE'].includes(method)) return 'decks:write';
@@ -32,6 +32,6 @@ export function nativeDeckbuilderScope(method: string, path: string): ServiceSco
 /** Safe templates for telemetry; caller-supplied IDs never become metric dimensions. */
 export function deckbuilderRouteKey(method: string, path: string): string {
   if (!nativeDeckbuilderScope(method, path)) return method + ' /api/v1/deckbuilder/unsupported';
-  if (isDeckbuilderPreview(method, path) || path === '/api/v1/admin/decks/hand-analysis' || path === '/api/v1/decks/favorites' || path === '/api/v1/guest/decks') return method + ' ' + path;
+  if (isDeckbuilderPreview(method, path) || path === '/api/v1/decks/hand-analysis' || path === '/api/v1/decks/favorites' || path === '/api/v1/guest/decks') return method + ' ' + path;
   return method + ' ' + path.replace(/(\/api\/v1\/(?:guest\/)?decks)\/[^/]+/, '$1/:id');
 }

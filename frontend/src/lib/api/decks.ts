@@ -227,7 +227,7 @@ async function drawDraft(input:DraftEvaluationInput, signal?:AbortSignal):Promis
  return result;
 }
 async function analyzeHand(input:DraftEvaluationInput, hand:DeckCardEntry[], signal?:AbortSignal) {
- const result = await apiRequest<import('../../contracts/HandAnalysisDto').HandAnalysisDto>('/api/v1/admin/decks/hand-analysis', {method:'POST', body:{draft:input,hand:hand.map(c => ({type:c.type,cardId:c.cardId}))}, ...(signal ? {signal} : {})});
+ const result = await apiRequest<import('../../contracts/HandAnalysisDto').HandAnalysisDto>('/api/v1/decks/hand-analysis', {method:'POST', body:{draft:input,hand:hand.map(c => ({type:c.type,cardId:c.cardId}))}, ...(signal ? {signal} : {})});
  if (result.inputKey !== evaluationInputKey(input) || result.revision !== input.revision) throw new Error('Hand analysis revision does not match the current draft');
  return result;
 }

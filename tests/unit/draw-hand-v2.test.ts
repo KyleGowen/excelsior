@@ -1,4 +1,3 @@
-import { canAccessDrawHandAnalysis } from '../../frontend/src/lib/decks/drawHandAnalysis';
 import { sortDrawnHandCards } from '../../frontend/src/lib/decks/drawHand';
 import type { CatalogCard, DeckCardEntry } from '../../frontend/src/lib/api/types';
 import {
@@ -244,7 +243,7 @@ describe('drawHand (v2)', () => {
     });
   });
 
-  describe('admin hand analysis', () => {
+  describe('hand analysis', () => {
     const buildAnalysisIndex = (input: {
       characters?: CatalogCard[];
       specials?: CatalogCard[];
@@ -266,14 +265,6 @@ describe('drawHand (v2)', () => {
           input.basic,
         ],
       );
-
-    it('shows the enhancement only to admins', () => {
-      expect(canAccessDrawHandAnalysis('ADMIN')).toBe(true);
-      expect(canAccessDrawHandAnalysis('USER')).toBe(false);
-      expect(canAccessDrawHandAnalysis('GUEST')).toBe(false);
-      expect(canAccessDrawHandAnalysis(null)).toBe(false);
-      expect(canAccessDrawHandAnalysis(undefined)).toBe(false);
-    });
 
     it('totals the first screenshot values from catalog data', () => {
       const specials = [

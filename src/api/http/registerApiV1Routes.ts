@@ -196,7 +196,7 @@ export function createApiV1Router(deps: RegisterApiV1Deps): IRouter {
   });
 
   if (deps.deckImportService) registerDeckImportV1HttpRoutes(router,deps.deckImportService,ownedAuth);
-  if (deps.deckDraftEvaluationService) registerDeckPreviewV1HttpRoutes(router, deps.deckDraftEvaluationService, ownedAuth);
+  if (deps.deckDraftEvaluationService) registerDeckPreviewV1HttpRoutes(router, deps.deckDraftEvaluationService);
   registerFeaturedDecksV1HttpRoutes(router, deps.featuredDeckService);
   registerDecksV1HttpRoutes(router, {
     deckListService: deps.deckListService,

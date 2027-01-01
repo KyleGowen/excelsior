@@ -11,7 +11,7 @@ const publicReads = new Set([
   '/config/app', '/decks/featured', '/decks/:id', '/decks/:id/full', '/guest/decks/:id/share', '/community/decks', '/community/preconstructed-decks',
   '/users/:userId/public-decks', '/users/:userId/profile', '/recent-updates', '/dbv/sets', '/dbv/deck-backgrounds', '/supporter/status'
 ]);
-const publicMutations = new Set(['/auth/login', '/auth/refresh', '/auth/logout', '/service-auth/token', '/decks/import/prepare', '/decks/evaluate', '/decks/candidates/evaluate', '/decks/draw', '/decks/export', '/decks/summaries', '/collections/evaluate', '/supporter/webhook']);
+const publicMutations = new Set(['/auth/login', '/auth/refresh', '/auth/logout', '/service-auth/token', '/decks/import/prepare', '/decks/evaluate', '/decks/candidates/evaluate', '/decks/draw', '/decks/hand-analysis', '/decks/export', '/decks/summaries', '/collections/evaluate', '/supporter/webhook']);
 const protectedRoutes = routes.filter(key => {
   const [method, path] = key.split(' ');
   const relative = path.replace('/api/v1', '');
@@ -46,6 +46,16 @@ describe('Production endpoint access policy', () => {
   it('discovers the protected and administrative production routes', () => {
     expect(protectedRoutes.length).toBeGreaterThan(30);
     expect(adminRoutes.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it('allows hand analysis for guests, ordinary users, and anonymous viewers', async () => {
+    const draft = { schemaVersion: 1, draftId: 'public-hand', revision: 1, cards: [] };
+    for (const cookie of [guestCookie, userCookie, null]) {
+      const analysis = request(app).post('/api/v1/decks/hand-analysis');
+      if (cookie) analysis.set('Cookie', cookie);
+      const response = await analysis.send({ draft, hand: [] }).expect(200);
+      expect(response.body.data).toMatchObject({ ventureTotal: 0, duplicateCount: 0 });
+    }
   });
 
   it.each(protectedRoutes)('%s rejects anonymous requests before processing their body', async key => {

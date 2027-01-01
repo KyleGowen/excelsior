@@ -36,7 +36,7 @@ describe('builder application boundary', () => {
     host.use(createApiAccessLogMiddleware({ pool: { query } })); host.use(express.json());
     host.use(createDeckbuilderAccessMiddleware(service, native)); host.use(createDatabaseAccessMiddleware(service));
     host.use((req, res) => {
-      if (req.path.endsWith('/full') || req.method === 'PUT' || req.path.endsWith('/hand-analysis')) { res.sendStatus(401); return; }
+      if (req.path.endsWith('/full') || req.method === 'PUT') { res.sendStatus(401); return; }
       res.set('Cache-Control', 'public, max-age=300');
       res.json({ path: req.path, body: req.body, client: req.serviceClient?.clientId ?? null, cookie: req.headers.cookie ?? null,
         player: req.user ?? null, authorization: req.headers.authorization ?? null, ip: req.ip, query: req.query });
@@ -54,7 +54,7 @@ describe('builder application boundary', () => {
     expect(query).toHaveBeenCalledTimes(1);
     expect(query.mock.calls[0]![1]).toEqual([null, 'POST ' + path, 'POST', 200, '127.0.0.1', null, 'bmg-deckbuilder', 'bmg-deckbuilder', true, expect.any(Number)]);
   });
-  it.each([['POST', '/decks'], ['PUT', '/decks/fictional/cards'], ['POST', '/guest/decks'], ['GET', '/decks/fictional/full'], ['POST', '/admin/decks/hand-analysis'], ['POST', '/decks/summaries'], ['POST', '/decks/draw/'], ['POST', '/decks/%64raw'], ['POST', '/decks/candidates/evaluate/extra']])('denies remote %s %s', async (method, suffix) => {
+  it.each([['POST', '/decks'], ['PUT', '/decks/fictional/cards'], ['POST', '/guest/decks'], ['GET', '/decks/fictional/full'], ['POST', '/decks/hand-analysis'], ['POST', '/decks/summaries'], ['POST', '/decks/draw/'], ['POST', '/decks/%64raw'], ['POST', '/decks/candidates/evaluate/extra']])('denies remote %s %s', async (method, suffix) => {
     const host = request(app()); const call = method === 'GET' ? host.get(remote + suffix) : method === 'PUT' ? host.put(remote + suffix) : host.post(remote + suffix);
     const response = await call.set(SERVICE_HEADER, 'Bearer ' + token()).expect(403);
     expect(response.headers['cache-control']).toBe('no-store');
@@ -75,7 +75,7 @@ describe('builder application boundary', () => {
     expect(response.body).toMatchObject({ client: 'excelsior-web', cookie: 'sessionId=fictional-native', ip: '192.0.2.18', query: { fictional: '1' } });
     await request(app()).get(local + '/api/v1/decks/fictional/full').expect(401);
     await request(app()).put(local + '/api/v1/decks/fictional/cards').send({}).expect(401);
-    await request(app()).post(local + '/api/v1/admin/decks/hand-analysis').send({}).expect(401);
+    await request(app()).post(local + '/api/v1/decks/hand-analysis').send({}).expect(200);
     await request(app()).post(local + '/api/v1/decks/draw').set(SERVICE_HEADER, 'Bearer ' + token()).expect(401);
     await request(app()).get(local + '/api/v1/collections/me').expect(403);
   });

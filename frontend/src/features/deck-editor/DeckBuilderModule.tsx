@@ -70,9 +70,6 @@ import {
 } from '../../lib/decks/simulateKo';
 import { sortDrawnHandCards } from '../../lib/decks/drawHand';
 import {
-  canAccessDrawHandAnalysis,
-} from '../../lib/decks/drawHandAnalysis';
-import {
   isPrePlaced,
 } from '../../lib/decks/prePlaced';
 import {
@@ -564,13 +561,13 @@ export function useDeckBuilderController({ deckId, readonly = false }: DeckBuild
   useEffect(() => { drawRequest.current?.abort(); setDrawHandAnalysis(null); }, [drawInputKey]);
   useEffect(() => {
     setDrawHandAnalysis(null);
-    if (!drawHandOpen || !drawnCards.length || !canAccessDrawHandAnalysis(user?.role)) return;
+    if (!drawHandOpen || !drawnCards.length) return;
     const controller = new AbortController();
     void host.api.analyzeHand({ ...evaluationInput, revision:0 }, drawnCards, controller.signal).then(result => {
       if (!controller.signal.aborted) setDrawHandAnalysis({ ...result, duplicateCardIndexes:new Set(result.duplicateCardIndexes) });
     }).catch(() => { /* No client rule fallback or stale analysis claim. */ });
     return () => controller.abort();
-  }, [drawInputKey, drawnCards, drawHandOpen, user?.role, host.api]);
+  }, [drawInputKey, drawnCards, drawHandOpen, host.api]);
   const requestDraw = async () => {
     if (!canDraw) return;
     drawRequest.current?.abort();

@@ -16,15 +16,18 @@ describe('Server-composed preview with real catalog',()=>{
   const exported=await request(app).post('/api/v1/decks/export').send({draft,display:{name:'Fictional export',description:'',exportedBy:'Fictional guest',surface:'selection'}}).expect(200);
   expect(exported.body.data.deck).toMatchObject({name:'Fictional export',total_cards:8,max_combat:7,total_threat:18});expect(exported.body.data.deck.cards.power_cards).toHaveLength(8);
   const summaries=await request(app).post('/api/v1/decks/summaries').send({drafts:[draft]}).expect(200);expect(summaries.body.data[0]).toMatchObject({draftId:draft.draftId,grid:{combat:7}});
-  await request(app).post('/api/v1/admin/decks/hand-analysis').send({draft,hand:[]}).expect(401);
+  const analysis = await request(app).post('/api/v1/decks/hand-analysis').send({
+    draft, hand: draw.body.data.cards.map(({type,cardId}: {type:string;cardId:string}) => ({type,cardId})),
+  }).expect(200);
+  expect(analysis.body.data).toMatchObject({ventureTotal:5,duplicateCount:6});
   expect((await counts()).rows).toEqual(before);
  });
- it('checks administrator identity from a real session before analyzing copies',async()=>{
-  const password='Fictional-preview-only-123';const user=await integrationTestUtils.createTestUser({name:'M7PreviewAdmin',email:'m7-admin@example.invalid',role:'ADMIN',password});
+ it.each(['ADMIN','USER'] as const)('analyzes copies for a signed-in %s',async(role)=>{
+  const password='Fictional-preview-only-123';const user=await integrationTestUtils.createTestUser({name:'M7Preview'+role,email:'m7-'+role+'@example.invalid',role,password});
   const agent=request.agent(app);await agent.post('/api/auth/login').send({username:user.username,password}).expect(200);
   const power=(await DataSourceConfig.getInstance().getPool().query("SELECT id FROM power_cards WHERE value=5 AND power_type='Combat' ORDER BY id LIMIT 1")).rows[0];
   const draft={schemaVersion:1,draftId:'fictional-admin',revision:3,cards:[{type:'power',cardId:power.id,quantity:8}]};
-  const r=await agent.post('/api/v1/admin/decks/hand-analysis').send({draft,hand:[{type:'power',cardId:power.id},{type:'power',cardId:power.id}]}).expect(200);
+  const r=await agent.post('/api/v1/decks/hand-analysis').send({draft,hand:[{type:'power',cardId:power.id},{type:'power',cardId:power.id}]}).expect(200);
   expect(r.body.data.duplicateCardIndexes).toEqual([0,1]);expect(r.body.data.duplicateCount).toBe(1);
  });
 });

@@ -91,7 +91,7 @@ describe('Server Add Cards compatibility decisions', () => {
 });
 
  describe('stateless preview operation scopes', () => {
-  it.each(['draw','export','summaries'])('classifies POST %s as read and rejects other methods as read', path => {
+  it.each(['draw','hand-analysis','export','summaries'])('classifies POST %s as read and rejects other methods as read', path => {
    expect(serviceScopeForOperation('POST','/api/v1/decks/'+path)).toBe('decks:read');
    expect(serviceScopeForOperation('DELETE','/api/v1/decks/'+path)).not.toBe('decks:read');
   });
