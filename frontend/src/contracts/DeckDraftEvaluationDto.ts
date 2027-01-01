@@ -25,6 +25,11 @@ export interface DeckDraftEvaluationDto {
         rawValid: boolean;
         reasons: ValidationError[];
     };
+    /** Potential points before duplicate discards, divided by counts.drawPile. */
+    venture?: {
+        total: number | null;
+        average: number | null;
+    };
     threat: {
         editor: number;
         legality: number;

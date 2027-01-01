@@ -74,7 +74,7 @@ export async function runMilestone3Deck({ tab, target, fixture, evidenceDir }) {
 /** Read only visible metric text and geometry; no network interception or app state injection. */
 export async function readMetricPresentation(tab) {
   return tab.playwright.evaluate(() => {
-    const selectors = ['.deck-editor__stats-panel', '.deck-editor__chip', '.deck-editor__threat-stat'];
+    const selectors = ['.deck-editor__stats-panel', '.deck-editor__chip', '.deck-editor__threat', '.deck-editor__venture'];
     return {
       dimensions: { width: window.innerWidth, height: window.innerHeight },
       regions: selectors.map(selector => {

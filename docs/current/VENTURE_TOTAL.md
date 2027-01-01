@@ -41,12 +41,20 @@ The Draw Hand number is a potential Venture estimate, not a completed battle sco
 The estimate:
 
 - counts base numerical Power, Special, Teamwork, Ally, Aspect, and other attack values represented in catalog data;
+- scores defense-only Specials such as **The Guardians of the Globe** (SKY #078) and **Combat Training** (SKY #005) at zero while retaining their printed icons in deck totals;
+- uses the attack value of Specials that can both attack and defend;
 - excludes Basic and Training Universe bonuses;
 - honors a Special's explicit “does not count to/toward Venture Total” wording before using its catalog attack value (for example, **Complex Criminal Scheme** contributes 0);
 - treats conditional exclusions such as **Godly Strength** as 0 because the hand cannot establish its Defeated Missions Pile condition; and
 - does not simulate targets, defenses, action order, cards already in play, or every conditional Venture modifier.
 
 The actual cards and game state always control the final Venture Total.
+
+## Average Venture Per Card
+
+The deck editor divides total potential Venture points by the card count in the header. It uses the same per-card scoring rules as Draw Hand across the entire draw pile, before any duplicate discards. Every drawable copy counts, even when worth zero points. Characters, locations, battlegrounds, missions, and pre-placed copies are excluded from both totals.
+
+The header rounds only the displayed result to two decimals. An empty draw pile or missing catalog row displays an em dash. A complete pile with no scoring cards displays `0.00`.
 
 ## Official sources
 

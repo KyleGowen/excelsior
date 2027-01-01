@@ -66,12 +66,14 @@ export function pageHandlers({
   updates = exampleUpdates,
   collection = exampleCollection,
   responseEvaluation = true,
+  threat = 19,
   profile = { id: 'storybook-owner', displayName: 'Example owner', topdeckHandle: null, topdeckProfileUrl: null },
 }: {
   decks?: DeckListItem[];
   updates?: RecentUpdate[];
   collection?: CollectionCard[];
   responseEvaluation?: boolean;
+  threat?: number;
   profile?: PublicUserProfile;
 } = {}) {
   return [
@@ -89,13 +91,13 @@ export function pageHandlers({
     http.get('/api/v1/decks/favorites', () => respond(decks)),
     http.get('/api/v1/decks', () => respond(decks)),
     http.get('/api/v1/decks/:deckId/full', ({ params }) =>
-      respond(withEvaluation(decks.find((deck) => deck.metadata.id === params.deckId) ?? null, responseEvaluation))),
+      respond(withEvaluation(decks.find((deck) => deck.metadata.id === params.deckId) ?? null, responseEvaluation, threat))),
     http.post('/api/v1/decks/candidates/evaluate', async ({ request }) => {
       const input = await request.json() as CandidateEvaluationInput & { revision: number };
       return respond({ schemaVersion: 1, revision: input.revision, inputKey: candidateInputKey(input), versions: { catalog: 'fictional-story-catalog', rules: 'fictional-story-decisions' }, candidates: input.candidates.map(c => ({ ...c, usable: true, reasons: [], maxCopies: 99 })), missionLimitReached: false });
     }),
     http.post('/api/v1/decks/validate', () => respond({ valid: true })),
-    http.post('/api/v1/decks/evaluate', async ({ request }) => respond(exampleEvaluation(await request.json() as DraftEvaluationInput))),
+    http.post('/api/v1/decks/evaluate', async ({ request }) => respond(exampleEvaluation(await request.json() as DraftEvaluationInput, threat))),
     http.put('/api/v1/decks/:deckId', async ({ params, request }) => {
       const deck = decks.find(d => d.metadata.id === params.deckId);
       if (!deck) return respond(null);
@@ -122,18 +124,19 @@ export function pageHandlers({
   ];
 }
 
-function exampleEvaluation(input: DraftEvaluationInput): DraftEvaluation {
+function exampleEvaluation(input: DraftEvaluationInput, threat = 19): DraftEvaluation {
   const max = { energy: 4, combat: 7, bruteForce: 3, intelligence: 8 };
   return { schemaVersion: 1, draftId: input.draftId, revision: input.revision, inputKey: evaluationInputKey(input),
         versions: { catalog: 'fictional-story-catalog', rules: 'venture-editor-compatibility-v1' },
         policy: { format: 'venture', limited: input.limited }, legality: { valid: true, rawValid: true, reasons: [] },
-        threat: { editor: 19, legality: 19 }, grids: { printedMaximums: max, effectiveMaximums: max, activeMaximums: max, editorMaximums: max, characters: [] },
+        venture: { total: 145, average: 145 / 51 },
+        threat: { editor: threat, legality: threat }, grids: { printedMaximums: max, effectiveMaximums: max, activeMaximums: max, editorMaximums: max, characters: [] },
         icons: { energy: 0, combat: 0, bruteForce: 0, intelligence: 0 }, counts: { physicalPlayable: 51, drawPile: 51, prePlaced: 0, exportCards: 51 }, prePlacedEligible:{},koDimming:{},addCardsTeam:[{cardId:billy.id,energy:4,combat:7,brute_force:3,intelligence:8}], capabilities: { drawHand: true } };
 }
 
-function withEvaluation(deck: DeckListItem | null, enabled = true) {
+function withEvaluation(deck: DeckListItem | null, enabled = true, threat = 19) {
   if (!deck) return null;
   if (!enabled) return { ...deck, evaluation: null };
   const input: DeckEvaluationInput = { schemaVersion: 1, draftId: deck.metadata.id, cards: deck.cards.map(c => ({ type: c.type, cardId: c.cardId, quantity: c.quantity ?? 1, exclude_from_draw: c.exclude_from_draw === true })), reserveCharacterId: deck.metadata.reserve_character ?? null, limited: deck.metadata.is_limited ?? false, format: 'venture', koCharacterIds: [] };
-  return { ...deck, evaluation: exampleEvaluation({ ...input, revision: 0 }) };
+  return { ...deck, evaluation: exampleEvaluation({ ...input, revision: 0 }, threat) };
 }

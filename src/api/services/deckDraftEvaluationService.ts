@@ -9,7 +9,7 @@ import { findCharacterIdByName, resolveImportCardIds } from '../../services/deck
 import type { ImportDeckJson } from '../../services/deck-preview/importTypes';
 import { buildKoDimmingContext, shouldDimDeckCard } from '../../services/deck-preview/simulateKo';
 import { drawRandomHand } from '../../services/deck-preview/drawHand';
-import { analyzeDrawnHand } from '../../services/deck-preview/drawHandAnalysis';
+import { analyzeDrawnHand, calculateDeckVenture } from '../../services/deck-preview/drawHandAnalysis';
 import { parseTopDeckImport, TopDeckImportError } from '../../services/deck-preview/parseTopDeckImport';
 import { buildDeckExportTopDeck } from '../../services/deck-preview/buildDeckExportTopDeck';
 import { buildDeckExportJson } from '../../services/deck-preview/buildDeckExportJson';
@@ -29,7 +29,7 @@ import type { DeckValidationService } from '../../services/deckValidationService
 import { deckCardMapKey, effectiveTeamCharacterStats, characterThreatValue } from '../../services/deck-validation/deck-validation-utils';
 import { calculateDeckTotalThreat } from '../../services/deck-evaluation/deckThreat';
 import { calculateDeckIconTotals } from '../../services/deck-evaluation/iconTotals';
-import { countPlayableCards, countCardsInDeck, canDrawHand } from '../../services/deck-evaluation/deckCounts';
+import { countPlayableCards, canDrawHand } from '../../services/deck-evaluation/deckCounts';
 import type { EvaluateDraftInput } from '../http/models/decks/EvaluateDraftRequestBody';
 import type { DeckDraftEvaluationDto, DeckMetricGrid } from '../dto/v1/DeckDraftEvaluationDto';
 export class DraftStructureError extends Error {
@@ -144,10 +144,11 @@ export class DeckDraftEvaluationService {
         const active = effective.filter((_, i) => !ko.has(characterCards[i].cardId));
         const reasons = this.validator.validateResolvedDeck(cards, catalog);
         const physical = countPlayableCards(cards);
-        const drawPile = countCardsInDeck(cards);
         const legalityThreat = cards.filter(c => c.type === 'character' || c.type === 'location').reduce((sum, c) => sum + characterThreatValue(catalog.get(deckCardMapKey(c))!) * c.quantity, 0);
         const previewCards = cards.flatMap(c => Array.from({ length:c.quantity }, (_, i) => ({ ...c, quantity:1, exclude_from_draw:c.exclude_from_draw === true && i === 0 })));
         const { version, preview: previewCatalog } = deckCatalogArtifacts(catalog);
+        const venture = calculateDeckVenture(cards, previewCatalog);
+        const drawPile = venture.count;
         const koContext = buildKoDimmingContext(previewCards, previewCatalog, ko);
         const prePlacedFlags = computePrePlacedFlags(previewCards,previewCatalog);
         const addTeam = effectiveTeamCharacterStats(printed.slice(0,4));
@@ -159,6 +160,7 @@ export class DeckDraftEvaluationService {
             versions: { catalog: version, rules: 'venture-editor-compatibility-v1' },
             policy: { format: input.format, limited: input.limited },
             legality: { valid: input.limited || reasons.length === 0, rawValid: reasons.length === 0, reasons },
+            venture: { total: venture.total, average: venture.average },
             threat: { editor: calculateDeckTotalThreat(cards, input.reserveCharacterId, (type, cardId) => catalog.get(deckCardMapKey({ type: type as DeckCard['type'], cardId }))), legality: legalityThreat },
             grids: { printedMaximums: maximum(printed), effectiveMaximums: maximum(effective), activeMaximums: maximum(active), editorMaximums: ko.size ? maximum(active) : maximum(ordinary), characters: characterCards.map((c, i) => ({ cardId: c.cardId, printed: grid(printed[i]), effective: grid(effective[i]), active: !ko.has(c.cardId) })) },
             icons: calculateDeckIconTotals(cards, (type, cardId) => catalog.get(deckCardMapKey({ type: type as DeckCard['type'], cardId }))),

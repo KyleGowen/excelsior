@@ -14,7 +14,7 @@ const characters = [
 ];
 const catalog = new Map<string, Record<string, unknown>>(characters.map(c => ['character_' + c.id, c]));
 catalog.set('location_home', { id: 'home', name: 'Fictional homebase', threat_level: 2 });
-catalog.set('special_sword', { id: 'sword', name: 'Sword and Shield', character: 'Lancelot', icons: ['Combat'] });
+catalog.set('special_sword', { id: 'sword', name: 'Sword and Shield', value: 4, icon_defensive_shield: true, icon_offensive_swords: false, character: 'Lancelot', icons: ['Combat'] });
 catalog.set('power_combat', { id: 'combat', value: 5, power_type: 'Combat' });
 const cards = [...characters.map(c => ({ type: 'character', cardId: c.id, quantity: 1 })), { type: 'location', cardId: 'home', quantity: 1 }, { type: 'special', cardId: 'sword', quantity: 3, exclude_from_draw: true }, { type: 'power', cardId: 'combat', quantity: 5 }];
 const input = () => EvaluateDraftRequestBody.parse({ schemaVersion: 1, draftId: 'fictional-unsaved', revision: 7, cards, reserveCharacterId: 'victory' });
@@ -26,6 +26,7 @@ describe('Authoritative draft evaluation compatibility', () => {
     it('preserves separate threat/count/icon/export and printed/effective grid meanings without persistence', async () => {
         const r = await service.evaluate(input());
         expect(r).toMatchObject({ draftId: 'fictional-unsaved', revision: 7, threat: { editor: 71, legality: 77 }, counts: { physicalPlayable: 8, drawPile: 7, prePlaced: 1, exportCards: 8 }, icons: { energy: 0, combat: 8, bruteForce: 0, intelligence: 0 }, capabilities: { drawHand: true }, legality: { valid: false, rawValid: false } });
+        expect(r.venture).toEqual({ total: 25, average: 25 / 7 });
         expect(r.grids.printedMaximums).toEqual({ energy: 7, combat: 7, bruteForce: 6, intelligence: 8 });
         expect(r.grids.editorMaximums).toEqual(r.grids.printedMaximums);
         expect(r.grids.effectiveMaximums).toEqual({ energy: 7, combat: 7, bruteForce: 8, intelligence: 8 });
@@ -46,6 +47,7 @@ describe('Authoritative draft evaluation compatibility', () => {
     it('evaluates an empty unsaved/Guest draft rather than using a saved legal flag', async () => {
         const r = await service.evaluate({ ...input(), cards: [], reserveCharacterId: null });
         expect(r.counts.drawPile).toBe(0);
+        expect(r.venture).toEqual({ total: 0, average: null });
         expect(r.legality.valid).toBe(false);
     });
     it.each(['reserve', 'ko', 'unknown', 'duplicate'])('rejects structural %s before evaluation', async (kind) => {

@@ -1,3 +1,4 @@
+import { countCardsInDeck, drawPileQuantity } from '../deck-evaluation/deckCounts';
 import type { CatalogCard, DeckCardEntry } from './types';
 import { cardDisplayName } from './catalog';
 import { specialCardMatchesCharacter } from './catalog';
@@ -30,6 +31,7 @@ const UNLIMITED_NAMED_SPECIAL_DUPLICATE_ALLOWANCE =
 const SELF_SPECIAL_DUPLICATE_ALLOWANCE =
   /may\s+keep\s+(\d+)\s+duplicate(?:s)?\s+of\s+this\s+special/i;
 const SPECIAL_ACTS_AS_LEVEL = /\bacts\s+as\s+(?:a\s+)?level\s+(\d+)\b/i;
+const SPECIAL_LEVEL_DEFENSE = /\bacts\s+as\s+(?:a\s+)?level\s+\d+\b[^.,;]*\bdefen[cs]e\b/i;
 const EXCLUDED_FROM_VENTURE_TOTAL =
   /\bdoes\s+not\s+count\s+(?:to|toward)\s+(?:the\s+)?venture\s+total\b/i;
 
@@ -61,6 +63,13 @@ function specialVentureValue(card: CatalogCard): number {
   // state that Draw Hand does not track, so do not assume they are satisfied.
   if (EXCLUDED_FROM_VENTURE_TOTAL.test(effect)) return 0;
 
+  // A shield-only level is a defense, even when it has a numeric badge.
+  // Some printings lack action icons, so check the text before the level fallback.
+  if (card.icon_defensive_shield === true && card.icon_offensive_swords === false) return 0;
+  if (card.icon_offensive_swords !== true && SPECIAL_LEVEL_DEFENSE.test(effect) && !/\battack\b/i.test(effect)) {
+    return 0;
+  }
+
   const catalogValue = optionalNonNegativeNumber(card.value);
   if (catalogValue !== null) return catalogValue;
 
@@ -78,8 +87,10 @@ export function drawHandVentureValue(
   cardIndex: DeckCardIndex,
 ): number {
   const catalogCard = resolveDeckCatalogCard(entry, cardIndex);
-  if (!catalogCard) return 0;
+  return catalogCard ? ventureValue(entry, catalogCard) : 0;
+}
 
+function ventureValue(entry: DeckCardEntry, catalogCard: CatalogCard): number {
   const type = normalizeDeckCardType(entry.type);
   if (type === 'special') return specialVentureValue(catalogCard);
   if (type === 'teamwork') return firstNonNegativeNumber(catalogCard.acts_as);
@@ -87,6 +98,21 @@ export function drawHandVentureValue(
   if (type === 'training' || type === 'basic-universe') return 0;
 
   return firstNonNegativeNumber(catalogCard.value);
+}
+
+/** Use the editor's full draw pile, before any hand-specific duplicate discards. */
+export function calculateDeckVenture(cards: DeckCardEntry[], cardIndex: DeckCardIndex) {
+  const count = countCardsInDeck(cards);
+  let total = 0;
+  for (const entry of cards) {
+    const copies = drawPileQuantity(entry);
+    if (!copies) continue;
+    const card = resolveDeckCatalogCard(entry, cardIndex);
+    // A partial catalog would make a loading deck look weaker than it is.
+    if (!card) return { count, total: null, average: null };
+    total += copies * ventureValue(entry, card);
+  }
+  return { count, total, average: count ? total / count : null };
 }
 
 function duplicateGroupKey(entry: DeckCardEntry, catalogCard?: CatalogCard): string {

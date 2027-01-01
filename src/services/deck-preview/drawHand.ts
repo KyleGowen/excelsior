@@ -1,17 +1,5 @@
 import type { DeckCardEntry } from './types';
-const NON_PLAYABLE_TYPES = new Set(['character', 'location', 'battleground', 'mission']);
-
-function isPlayableType(type: string): boolean {
-  return !NON_PLAYABLE_TYPES.has(type);
-}
-
-function cardQuantity(card: DeckCardEntry): number {
-  return Math.max(1, card.quantity ?? 1);
-}
-
-function drawPileQuantity(card: DeckCardEntry): number {
-  return Math.max(0, cardQuantity(card) - (card.exclude_from_draw === true ? 1 : 0));
-}
+import { drawPileQuantity } from '../deck-evaluation/deckCounts';
 
 export { countPlayableCards, countCardsInDeck, canDrawHand } from '../deck-evaluation/deckCounts';
 
@@ -19,7 +7,6 @@ export { countPlayableCards, countCardsInDeck, canDrawHand } from '../deck-evalu
 export function buildDrawPile(cards: DeckCardEntry[]): DeckCardEntry[] {
   const drawPile: DeckCardEntry[] = [];
   for (const card of cards) {
-    if (!isPlayableType(card.type)) continue;
     const qty = drawPileQuantity(card);
     for (let i = 0; i < qty; i++) {
       drawPile.push(card);

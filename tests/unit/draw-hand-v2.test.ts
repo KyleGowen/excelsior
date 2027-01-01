@@ -10,6 +10,7 @@ import {
 } from '../../src/services/deck-preview/drawHand';
 import {
   analyzeDrawnHand,
+  calculateDeckVenture,
   drawHandVentureValue,
 } from '../../src/services/deck-preview/drawHandAnalysis';
 import { buildDeckCardIndex } from '../../frontend/src/lib/decks/deckCardCatalog';
@@ -167,6 +168,79 @@ describe('drawHand (v2)', () => {
       ];
       const sorted = sortDrawnHandCards(drawn, index);
       expect(sorted.map((c) => c.instanceId)).toEqual(['p1', 'p2']);
+    });
+  });
+
+  describe('average Venture per card', () => {
+    const index = buildDeckCardIndex(['power', 'special', 'training'], [
+      [{ id: 'p', value: 7 }],
+      [
+        { id: 'attack', card_effect: 'Acts as a level 4 attack.' },
+        { id: 'excluded', value: 8, card_effect: 'Does not count toward Venture Total.' },
+      ],
+      [{ id: 'bonus', value: 3 }],
+    ]);
+
+    it('scores every drawable copy, including duplicates and zero-point cards', () => {
+      const cards = [
+        entry('mission', 'm'), entry('character', 'c'), entry('location', 'l'), entry('battleground', 'b'),
+        power('p', { quantity: 3, exclude_from_draw: true }),
+        power('p'),
+        entry('special', 'attack'),
+        entry('special', 'excluded'),
+        entry('training', 'bonus'),
+      ];
+      expect(calculateDeckVenture(cards, index)).toEqual({
+        count: countCardsInDeck(cards), total: 25, average: 25 / 6,
+      });
+    });
+
+    it('distinguishes a zero average from an empty draw pile or missing catalog data', () => {
+      expect(calculateDeckVenture([entry('training', 'bonus')], index))
+        .toEqual({ count: 1, total: 0, average: 0 });
+      expect(calculateDeckVenture([power('p', { exclude_from_draw: true })], index))
+        .toEqual({ count: 0, total: 0, average: null });
+      expect(calculateDeckVenture([power('p'), power('pending')], index))
+        .toEqual({ count: 2, total: null, average: null });
+    });
+  });
+
+  describe('defense-only Specials', () => {
+    it('keeps both Skybound defenses in the deck count but adds no Venture in either view', () => {
+      const specials = [
+        {
+          id: 'sky-078', name: 'The Guardians of the Globe', character: 'Immortal', value: 4,
+          card_effect: 'Acts as a level 4 Combat defense. May defend Immortal or teammate.',
+          icon_defensive_shield: true, icon_offensive_swords: false,
+        },
+        {
+          id: 'sky-005', name: 'Combat Training', character: 'Invincible', value: 5,
+          card_effect: "Acts as a level 5 Combat defense, +1 for each hit on Invincible's current battle and permanent record.",
+          icon_defensive_shield: true, icon_offensive_swords: false,
+        },
+        {
+          id: 'sky-076', name: 'Centuries of Combat', character: 'Immortal', value: 6,
+          card_effect: 'Acts as a level 6 Intelligence Power card.',
+          icon_defensive_shield: true, icon_offensive_swords: true,
+        },
+      ];
+      const index = buildDeckCardIndex(['special'], [specials]);
+      const cards = specials.map((card) => entry('special', card.id));
+      expect(cards.map((card) => drawHandVentureValue(card, index))).toEqual([0, 0, 6]);
+      expect(calculateDeckVenture(cards, index)).toEqual({ count: 3, total: 6, average: 2 });
+      expect(analyzeDrawnHand(cards, cards, index).ventureTotal).toBe(6);
+    });
+
+    it('handles incomplete metadata without dropping attack-capable cards', () => {
+      const specials = [
+        { id: 'shield', value: 4, icon_defensive_shield: true, icon_offensive_swords: false },
+        { id: 'printed-defense', value: null, card_effect: 'Acts as a level 4 Combat defense.' },
+        { id: 'dual', value: 8, card_effect: 'Acts as a level 8 Combat attack or defense.' },
+        { id: 'foil', value: null, card_effect: 'Acts as a level 5 Combat attack. Opponent must guess defense.' },
+      ];
+      const index = buildDeckCardIndex(['special'], [specials]);
+      expect(specials.map(({ id }) => drawHandVentureValue(entry('special', id), index)))
+        .toEqual([0, 0, 8, 5]);
     });
   });
 

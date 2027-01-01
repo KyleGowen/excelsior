@@ -677,6 +677,12 @@ components:
         versions: {type: object, additionalProperties: true}
         policy: {type: object, additionalProperties: true}
         legality: {type: object, additionalProperties: true}
+        venture:
+          type: object
+          required: [total, average]
+          properties:
+            total: {type: number, nullable: true, description: Potential Venture points across the draw pile before duplicate discards.}
+            average: {type: number, nullable: true, description: Total divided by counts.drawPile or null when empty or unavailable.}
         threat: {type: object, additionalProperties: true}
         grids: {type: object, additionalProperties: true}
         icons: {type: object, additionalProperties: true}

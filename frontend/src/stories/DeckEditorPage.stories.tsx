@@ -27,10 +27,60 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Editable: Story = {};
-export const ThreatTooltip: Story = {
+export const AverageVenturePerCard: Story = {
   play: async ({ canvas }) => {
-    const threat = await canvas.findByLabelText(/^Threat: 19\.\s+Remaining: 57$/);
-    await expect(threat).toHaveAttribute('title', 'Threat: 19.  Remaining: 57');
+    const stat = await canvas.findByRole('button', { name: 'Average Venture Per Card, 2.84' });
+    await userEvent.click(stat);
+    const tooltip = await canvas.findByRole('tooltip');
+    await expect(tooltip).toHaveTextContent('145 points ÷ 51 cards = 2.84');
+    await userEvent.keyboard('{Escape}');
+    await expect(tooltip).not.toBeVisible();
+  },
+};
+export const MobileAverageVenturePerCard: Story = {
+  ...AverageVenturePerCard,
+  globals: { viewport: { value: 'mobile' } },
+};
+
+export const ThreatTooltip: Story = {
+  parameters: { msw: pageHandlers({ threat: 72 }) },
+  play: async ({ canvas }) => {
+    const threat = await canvas.findByRole('button', { name: 'Threat: 72. Remaining: 4' });
+    await expect(threat.querySelector('[title]:not([title=""])')).toBeNull();
+    await userEvent.hover(threat);
+    const tip = await canvas.findByRole('tooltip');
+    await expect(tip).toHaveTextContent('72 of 76 used · 4 remaining');
+    await expect(tip).toHaveTextContent('Your characters and location count toward the Threat Value limit.');
+    await userEvent.keyboard('{Escape}');
+    await expect(tip).not.toBeVisible();
+    await userEvent.click(threat);
+    await expect(tip).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: /Average Venture Per Card/ }));
+    await expect(tip).not.toBeVisible();
+    await expect(canvas.getByRole('tooltip')).toHaveTextContent('Average Venture Per Card');
+    await userEvent.keyboard('{Escape}');
+  },
+};
+export const MobileThreatTooltip: Story = {
+  ...ThreatTooltip,
+  globals: { viewport: { value: 'mobile' } },
+};
+export const ThreatAtLimit: Story = {
+  parameters: { msw: pageHandlers({ threat: 76 }) },
+  play: async ({ canvas }) => {
+    const threat = await canvas.findByRole('button', { name: 'Threat: 76. Remaining: 0' });
+    await userEvent.click(threat);
+    await expect(await canvas.findByRole('tooltip')).toHaveTextContent('76 of 76 used · 0 remaining');
+  },
+};
+export const ThreatOverLimit: Story = {
+  parameters: { msw: pageHandlers({ threat: 80 }) },
+  play: async ({ canvas }) => {
+    const threat = await canvas.findByRole('button', { name: 'Threat: 80/76. Remaining: -4' });
+    await userEvent.click(threat);
+    const tip = await canvas.findByRole('tooltip');
+    await expect(tip).toHaveTextContent('80 of 76 used · -4 remaining');
+    await expect(tip).toHaveTextContent('Reduce Threat by 4 to meet the Threat Value limit.');
   },
 };
 export const AccountMenuOpen: Story = {

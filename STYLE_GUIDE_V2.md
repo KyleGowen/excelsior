@@ -395,19 +395,25 @@ temporary copies.
 
 DTV and mobile deck views show an **Export** action pill beside Draw Hand. It uses the existing compact header-pill treatment and opens the shared Export deck slide-out. The action is visible to owners and read-only viewers; the mobile bottom nav hides while the slide-out is open.
 
-DTV topbar (`.deck-editor__topbar`) uses a 3-column grid on wide viewports: leading (name + meta) | stats panel | actions. When the main column is narrow (`@container deck-editor-main (max-width: 1700px)`, desktop only), it switches to a **two-row** layout in [`DeckEditorPage.css`](frontend/src/features/deck-editor/DeckEditorPage.css):
+DTV topbar (`.deck-editor__topbar`) uses a 3-column grid on wide viewports: leading (name + meta) | stats panel | actions. When the main column is narrow (`@container deck-editor-main (max-width: 1780px)`, desktop only), it switches to a **two-row** layout in [`DeckEditorPage.css`](frontend/src/features/deck-editor/DeckEditorPage.css):
 
 | Row | Content |
 |---|---|
 | Row 1 | Leading (back + name + meta chips on one line) \| actions (right-aligned) |
-| Row 2 | Full-width stats panel (threat, character max, icon totals), centered, top border separator |
+| Row 2 | Full-width stats panel (average Venture, threat, character max, icon totals), centered, top border separator |
 
-Row 1 keeps back, deck name, and meta chips (card count, legality, visibility) on a single line. Stat block labels stay visible on row 2 (short labels **Max** / **Total**, uppercase via CSS). Mobile `layout-mobile` unchanged.
+At 1020px of main-column width and below, the metadata moves below the name so the card count stays on one line. If desktop mode is forced at 820px or below, stack the summary, Max, Total, and actions. Long deck names truncate within the available space.
+
+**Average Venture Per Card** sits immediately before Threat. Use a muted uppercase **Avg Venture** label above a bright cyan, tabular two-decimal value. An em dash indicates an empty pile or unavailable card data. Hover, keyboard focus, or tap opens an explanation with the actual total, card count, and average. Escape or tapping outside dismisses it.
+
+On mobile, keep the average and Threat together at the right of the metadata row. Keep Max and Total aligned in the existing four icon columns. At 440px or below, compact the chips and distribute the action buttons across the row. At 355px or below, abbreviate the label to **Avg VP** and arrange the actions in two columns.
 
 **Header stat icons** (`.layout-desktop .deck-editor__header .stat-icon-badge--lg`): `StatIconBadge` `lg` scaled to **90%** (40px → 36px, value overlay 16px → 14.4px). Card-tile stat icons in the deck body use full `lg` (40px). Each badge centers the visible digits on the number area of its artwork. Longer values fit that area with horizontal compression.
 
-**Stat tooltips** (concise, on hover):
-- Threat: `Threat: {n}.  Remaining: {remaining}`. Remaining is the tournament cap minus the current total. Over cap, the tooltip shows `{n}/76` with a negative remaining value.
+**Stat tooltips**
+
+- Keep the silver Threat icon and its total. Threat and Avg Venture share a cyan hover highlight, a navy panel with a bold heading, cyan figures, and muted explanatory text. Hover, keyboard focus, or tap opens one panel at a time. Escape or an outside tap dismisses it. Align both panels to the right edge of the summary on mobile.
+- **Threat Value** shows the current total, shared cap, and remaining points, for example `72 of 76 used · 4 remaining`. Use “Threat Value limit” in the explanation and the amber warning. Above the limit, keep the negative remainder and explain how much Threat to remove.
 - Max section: `Character max stats`; each icon: `Character max — {Stat}: {value}`
 - Total section: `Deck icon totals`; each icon: `Icon total — {Stat}: {value}`
 

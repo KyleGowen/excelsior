@@ -1,17 +1,17 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense, type ReactNode } from 'react';
+import { Fragment, useId, useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense, type ReactNode } from 'react';
 
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useModuleHost, useModuleDetailHistory, useModuleEditingState, type ModuleHost } from '../../modules/ModuleHost';
 import { renderModuleCardActions } from '../../modules/cardActions';
 import { renderModuleSaveFeedback, type ModuleSaveFeedbackContext } from '../../modules/saveFeedback';
-import { type DeckCardInput, type UpdateDeckMetaInput } from '../../lib/api/decks';
+import { type DraftEvaluation, type DeckCardInput, type UpdateDeckMetaInput } from '../../lib/api/decks';
 import { ApiError } from '../../lib/api/client';
 
 
 import { useFavoriteToggleController } from '../../lib/decks/useFavoriteToggleController';
 import { favoritesQueryKey } from '../../lib/decks/favoritesQueryKey';
 import { clonePreloadedGuestDeck, guestNeedsCloneOnOpen, isGuestDeckId } from '../../lib/decks/guestCloneOnOpen';
-import { formatDeckEditorThreatTooltip } from '../../lib/decks/deckThreat';
+import { formatDeckEditorThreatTooltip, MAX_TOTAL_THREAT } from '../../lib/decks/deckThreat';
 import { evaluationInputKey } from '../../contracts/draftInput';
 import { useDraftEvaluation } from '../../lib/decks/useDraftEvaluation';
 import {
@@ -176,16 +176,110 @@ function DeckStatRow({
   );
 }
 
-function DeckThreatStat({ totalThreat }: { totalThreat: number }) {
+type SummaryStat = 'venture' | 'threat';
+
+function DeckSummaryStats({
+  venture: { count, total, average },
+  totalThreat,
+}: {
+  venture: NonNullable<DraftEvaluation['venture']> & { count: number };
+  totalThreat: number;
+}) {
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState<{ stat: SummaryStat; active: boolean } | null>(null);
+  const value = average?.toFixed(2) ?? '—';
+  const remaining = MAX_TOTAL_THREAT - totalThreat;
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(null);
+    };
+    const dismissOutside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(null);
+    };
+    document.addEventListener('keydown', dismiss);
+    document.addEventListener('pointerdown', dismissOutside);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      document.removeEventListener('pointerdown', dismissOutside);
+    };
+  }, [open]);
+
+  function renderStat(stat: SummaryStat, label: string, trigger: ReactNode, tooltip: ReactNode) {
+    const tooltipId = `${id}-${stat}`;
+    const preview = () => setOpen({ stat, active: false });
+    const close = () => setOpen((current) => current?.stat === stat ? null : current);
+    return (
+      <div
+        className={`deck-editor__summary-stat deck-editor__${stat}`}
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') preview(); }}
+        onPointerLeave={(event) => { if (event.pointerType === 'mouse') close(); }}
+      >
+        <button
+          type="button"
+          className="deck-editor__summary-trigger"
+          aria-label={label}
+          aria-describedby={tooltipId}
+          onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) preview(); }}
+          onBlur={close}
+          onClick={() => setOpen((current) =>
+            current?.stat === stat && current.active ? null : { stat, active: true }
+          )}
+        >
+          {trigger}
+        </button>
+        <div id={tooltipId} role="tooltip" hidden={open?.stat !== stat} className="deck-editor__summary-tip">
+          {tooltip}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <span className="deck-editor__threat-stat">
-      <StatIconBadge
-        type="threat_level"
-        value={totalThreat}
-        size="lg"
-        title={formatDeckEditorThreatTooltip(totalThreat)}
-      />
-    </span>
+    <div className="deck-editor__summary" ref={root}>
+      {renderStat(
+        'venture',
+        `Average Venture Per Card, ${average === null ? 'unavailable' : value}`,
+        <>
+          <span>
+            Avg <span className="deck-editor__venture-word">Venture</span>
+            <span className="deck-editor__venture-short">VP</span>
+          </span>
+          <strong>{value}</strong>
+        </>,
+        <>
+          <strong>Average Venture Per Card</strong>
+          {average !== null && (
+            <div>{total} {total === 1 ? 'point' : 'points'} ÷ {count} {count === 1 ? 'card' : 'cards'} = {value}</div>
+          )}
+          <p>
+            Total potential Venture points divided by the number of cards in the draw pile.
+            Duplicates and zero-point cards count. Pre-placed cards are excluded.
+          </p>
+          {!count && <p>Add a card to the draw pile to see the average.</p>}
+          {total === null && <p>Some card values are unavailable.</p>}
+        </>,
+      )}
+      {renderStat(
+        'threat',
+        formatDeckEditorThreatTooltip(totalThreat),
+        <StatIconBadge type="threat_level" value={totalThreat} size="lg" title="" />,
+        <>
+          <strong>Threat Value</strong>
+          <div>{totalThreat} of {MAX_TOTAL_THREAT} used · {remaining} remaining</div>
+          <p>
+            Your characters and location count toward the Threat Value limit. Reserve adjustments are included.
+          </p>
+          {remaining < 0 && (
+            <p className="deck-editor__threat-warning">
+              Reduce Threat by {-remaining} to meet the Threat Value limit.
+            </p>
+          )}
+        </>,
+      )}
+    </div>
   );
 }
 
@@ -221,17 +315,15 @@ function DeckSaveButton({
 function DeckStatsPanel({
   maxStats,
   iconTotals,
-  totalThreat,
-  showThreatInPanel = true,
+  children,
 }: {
   maxStats: Record<(typeof DECK_STAT_ROWS)[number]['key'], number>;
   iconTotals: Record<(typeof DECK_STAT_ROWS)[number]['key'], number>;
-  totalThreat: number;
-  showThreatInPanel?: boolean;
+  children: ReactNode;
 }) {
   return (
     <div className="deck-editor__stats-panel">
-      {showThreatInPanel ? <DeckThreatStat totalThreat={totalThreat} /> : null}
+      {children}
       <DeckStatRow
         label="Max"
         ariaLabel="Character maximums"
@@ -1046,6 +1138,12 @@ export function DeckBuilderView({ model, getDeckShareUrl, shareGuestDeck }: {
   }
 
   // Retain the last checked badge as presentation; current results still gate actions.
+  const deckSummary = displayMetrics ? (
+    <DeckSummaryStats
+      venture={{ count: totalCards, ...(displayMetrics.venture ?? { total: null, average: null }) }}
+      totalThreat={totalThreat}
+    />
+  ) : null;
   const displayedValid = displayMetrics?.legality.rawValid ?? false;
   const legalityBadgeInfo = deckLegalityBadgeFromValidity(deck.metadata.is_limited, displayedValid);
   const legalityErrors = displayMetrics?.legality.reasons.map(reason => reason.message) ?? [];
@@ -1145,16 +1243,15 @@ export function DeckBuilderView({ model, getDeckShareUrl, shareGuestDeck }: {
                     {(deck.metadata.is_private ?? true) ? 'Unlisted' : 'Public'}
                   </span>
                 )}
-                {isMobile && displayMetrics ? <DeckThreatStat totalThreat={totalThreat} /> : null}
+                {isMobile ? deckSummary : null}
               </div>
             </div>
 
-            {displayMetrics ? <DeckStatsPanel
-              maxStats={maxStats}
-              iconTotals={iconTotals}
-              totalThreat={totalThreat}
-              showThreatInPanel={!isMobile}
-            /> : <div className="deck-editor__stats-panel" role="status">{evaluation.error ? 'Evaluation unavailable.' : 'Evaluating deck…'}</div>}
+            {displayMetrics ? (
+              <DeckStatsPanel maxStats={maxStats} iconTotals={iconTotals}>
+                {!isMobile && deckSummary}
+              </DeckStatsPanel>
+            ) : <div className="deck-editor__stats-panel" role="status">{evaluation.error ? 'Evaluation unavailable.' : 'Evaluating deck…'}</div>}
             {evaluation.error ? <div className="deck-editor__evaluation-error" role="status">
               Evaluation unavailable. {displayMetrics ? 'Showing previous totals. ' : ''}Your draft is preserved.
               <button type="button" className="btn btn-ghost" onClick={evaluation.retry}>Retry evaluation</button>
